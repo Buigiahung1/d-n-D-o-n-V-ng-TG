@@ -1,0 +1,41 @@
+{
+  "instrument": "XAU/USD",
+  "unit": "USD/troy oz",
+  "source": "User-provided annual XAU/USD CSV files; source history unverified",
+  "license_evidence": "User requested local research; redistribution rights not established",
+  "timing_evidence": "Assumption: Close at 20:00 UTC, OHLC available 21:00 UTC same session date; source timing unverified",
+  "timezone": "UTC",
+  "close_time": "20:00:00",
+  "publication_lag_minutes": 60,
+  "timing_verified": false,
+  "files": [
+    {
+      "path": "raw/xauusd-daily-2020.csv",
+      "sha256": "e2f92591a42d7f0a7df7281765b37b00c3854fc59fa5dcfde8f31f6f42f5654f"
+    },
+    {
+      "path": "raw/xauusd-daily-2021.csv",
+      "sha256": "44a1c42ae443db37b2483b96ed582f8ff76c2e42aaa00cbcb0e7e59a81bed0d6"
+    },
+    {
+      "path": "raw/xauusd-daily-2022.csv",
+      "sha256": "8d454c555eb3b224519a10fa27b042ff1e557d6e64e0ec31db7c8c412cede2a8"
+    },
+    {
+      "path": "raw/xauusd-daily-2023.csv",
+      "sha256": "5f09b01bcf86d4cc1ac9bbdf6be91653be5f005786c41eed560e0600601b3488"
+    },
+    {
+      "path": "raw/xauusd-daily-2024.csv",
+      "sha256": "8dd13970f0043fc8f21107a93d03004904d07ae0f5660bfbe5ff03a3c34492cc"
+    },
+    {
+      "path": "raw/xauusd-daily-2025.csv",
+      "sha256": "625737b52a0f4ebd23e883270a920fa5723b53c332a39f3afe4166860a5a4ba0"
+    },
+    {
+      "path": "raw/xauusd-daily-2026.csv",
+      "sha256": "41e2e802ffb8c414c4c2ae3d6cba08ca8e5cdbaa7d53b01f5fca11e2a09d1a37"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Theo dõi XAU/USD, dự báo và so sánh hiệu suất mô hình.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  },
+  "title": "La Bàn Vàng",
+  "language": "vi",
+  "icons": {
+    "icon": "/favicon.svg"
+  }
+}

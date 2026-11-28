@@ -1,0 +1,62 @@
+{
+  "status": "LOCAL_PARTIAL_ONLY",
+  "public_release_ready": false,
+  "note": "Update this inventory only after executing and reviewing each outstanding gate.",
+  "checks": [
+    {
+      "gate": "local_python_tests",
+      "passed": true,
+      "evidence": "backend/reports/tests.xml: 33 tests, 0 failed/errors"
+    },
+    {
+      "gate": "local_browser_tests",
+      "passed": true,
+      "evidence": "backend/reports/browser.json: 6 passed, 0 unexpected"
+    },
+    {
+      "gate": "python_dependency_audit",
+      "passed": true,
+      "evidence": "backend\\dependency-audit.json"
+    },
+    {
+      "gate": "licensed_daily_dataset",
+      "passed": false,
+      "evidence": "No permitted 2020\u20132026 raw CSV snapshot, historical close/publication timestamps or reviewed source calendar"
+    },
+    {
+      "gate": "independent_model_evaluation",
+      "passed": false,
+      "evidence": "No real Train 2020\u20132024 / Validation 2025 / Test 2026 evaluation; synthetic invariant tests are not model evidence"
+    },
+    {
+      "gate": "validated_live_inference",
+      "passed": false,
+      "evidence": "Default runner disabled; no approved model deployment/calendar adapter"
+    },
+    {
+      "gate": "mysql_integration",
+      "passed": false,
+      "evidence": "MySQL service/credentials unavailable; SQLite evidence does not satisfy this gate"
+    },
+    {
+      "gate": "provider_sandbox",
+      "passed": false,
+      "evidence": "Internal HMAC simulator is not a bank or MoMo sandbox verification"
+    },
+    {
+      "gate": "staging_https_and_security",
+      "passed": false,
+      "evidence": "No deployed staging URL, proxy/rate-limit verification or staging security tests"
+    },
+    {
+      "gate": "backup_restore_monitoring",
+      "passed": false,
+      "evidence": "No environment-specific backup/restore, monitoring or failover evidence"
+    },
+    {
+      "gate": "rollback_and_performance",
+      "passed": false,
+      "evidence": "No deployed backend/model rollback or Lighthouse/performance measurement"
+    }
+  ]
+}

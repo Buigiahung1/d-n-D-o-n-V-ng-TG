@@ -1,0 +1,12 @@
+{
+  "instrument": "XAU/USD",
+  "unit": "USD/troy oz",
+  "source": "User-supplied xauusd-daily-2026.csv; vendor and historical accuracy unverified",
+  "license_evidence": "User requested local analysis of supplied file; third-party redistribution rights not established",
+  "timing_evidence": "Experimental assumption only: session closes at 20:00 UTC and OHLC becomes usable at 21:00 UTC on its date. Historical source timing unverified.",
+  "timezone": "UTC",
+  "close_time": "20:00:00",
+  "publication_lag_minutes": 60,
+  "timing_verified": false,
+  "files": [{"path": "raw/xauusd-daily-2026.csv", "sha256": "41e2e802ffb8c414c4c2ae3d6cba08ca8e5cdbaa7d53b01f5fca11e2a09d1a37"}]
+}

@@ -1,0 +1,14 @@
+{
+  "instrument": "XAU/USD",
+  "unit": "USD/troy oz",
+  "source": "https://metalcharts.org/xauusd-historical-data",
+  "license_evidence": "REPLACE: permission reference, local research scope and redistribution rights",
+  "timezone": "UTC",
+  "close_time": "20:00:00",
+  "publication_lag_minutes": 1440,
+  "timing_verified": false,
+  "timing_evidence": "Assumption only: recent close time does not establish historical timing",
+  "files": [
+    { "path": "raw/xauusd-daily-2020.csv", "sha256": "REPLACE_WITH_SHA256" }
+  ]
+}
