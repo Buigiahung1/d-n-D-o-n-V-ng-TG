@@ -1,13 +1,13 @@
 import { type ReactNode } from "react";
-import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Minus, RefreshCw } from "lucide-react";
+import { ArrowUpRight, ChevronDown, RefreshCw } from "lucide-react";
 
 import { useMarket } from "../app/market";
 import { useStore } from "../app/store";
 import { SnapshotMarket } from "./SnapshotMarket";
 import { LatestClose } from "./LatestClose";
 import { dateLabel, number } from "../services/config";
-import { convertSpot, marketTimestamp } from "../services/market";
-import { Badge, Notice, Skeleton } from "./ui";
+import { convertSpot, getSpotStatusMeta, marketTimestamp } from "../services/market";
+import { Badge, Notice, Skeleton, TrendBadge } from "./ui";
 import { SpotGoldChart } from "./SpotGoldChart";
 
 export function MarketStatus() {
@@ -18,24 +18,12 @@ export function MarketStatus() {
     void refreshGold().catch(() => {});
     window.dispatchEvent(new Event("lbv:refresh-close"));
   };
-  const label = !quote
-    ? "Chưa có báo giá"
-    : quoteError
-      ? "Mất kết nối"
-      : quoteStale
-        ? "Dữ liệu cũ"
-        : quoteLive
-          ? "Trực tiếp"
-          : "Có độ trễ";
-  const badgeColor = !quote
-    ? "gold"
-    : quoteError
-      ? "red"
-      : quoteStale
-        ? "gold"
-        : quoteLive
-          ? "green"
-          : "muted";
+  const { label, badgeColor } = getSpotStatusMeta({
+    hasQuote: Boolean(quote),
+    hasError: Boolean(quoteError),
+    stale: quoteStale,
+    live: quoteLive,
+  });
   return (
     <div className="market-status">
       <Badge color={badgeColor}>{label}</Badge>
@@ -116,26 +104,11 @@ export function MarketSummary({
             Biến động phiên:{" "}
             {changeInfo ? (
               <>
-                <b
-                  className={`quote-change-badge ${
-                    changeInfo.diff > 0
-                      ? "is-up"
-                      : changeInfo.diff < 0
-                        ? "is-down"
-                        : "is-flat"
-                  }`}
-                >
-                  {changeInfo.diff > 0 ? (
-                    <ArrowUp size={14} strokeWidth={2.5} aria-hidden="true" />
-                  ) : changeInfo.diff < 0 ? (
-                    <ArrowDown size={14} strokeWidth={2.5} aria-hidden="true" />
-                  ) : (
-                    <Minus size={14} strokeWidth={2.5} aria-hidden="true" />
-                  )}
+                <TrendBadge direction={changeInfo.diff} iconSize={14}>
                   {changeInfo.diff > 0 ? "+" : ""}
                   {number(changeInfo.diff, 2)} USD ({changeInfo.diff > 0 ? "+" : ""}
                   {number(changeInfo.pct, 2)}%)
-                </b>
+                </TrendBadge>
                 <span>{changeInfo.note}</span>
               </>
             ) : (

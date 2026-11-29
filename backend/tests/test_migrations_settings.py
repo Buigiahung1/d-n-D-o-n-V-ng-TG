@@ -46,3 +46,30 @@ def test_simulator_not_permitted_in_production(monkeypatch):
     monkeypatch.setenv("SANDBOX_PAYMENT_SECRET", "test-only-" * 8)
     with pytest.raises(ValueError, match="cannot run in production"):
         Settings.from_env()
+
+
+def test_local_dotenv_file_loaded_with_os_env_precedence(tmp_path, monkeypatch):
+    env_path = tmp_path / ".env"
+    env_path.write_text(
+        "\ufeff# local config\n"
+        "APP_ENV=local\n"
+        "SERVE_FRONTEND=true\n"
+        "RESEARCH_BUNDLE=artifacts/walkforward-v2\n"
+        'ALLOWED_ORIGINS="http://127.0.0.1:8010,http://localhost:8010"\n'
+        "DATABASE_URL=mysql+pymysql://u:p#1@127.0.0.1:3306/db\n",
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("SERVE_FRONTEND", raising=False)
+    monkeypatch.delenv("RESEARCH_BUNDLE", raising=False)
+    monkeypatch.delenv("ALLOWED_ORIGINS", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///./override.db")
+
+    loaded = Settings.from_env(env_file=env_path)
+    assert loaded.serve_frontend is True
+    assert loaded.research_bundle == "artifacts/walkforward-v2"
+    assert loaded.origins == ("http://127.0.0.1:8010", "http://localhost:8010")
+    assert loaded.database_url == "sqlite:///./override.db"
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    from_file_db = Settings.from_env(env_file=env_path)
+    assert from_file_db.database_url == "mysql+pymysql://u:p#1@127.0.0.1:3306/db"

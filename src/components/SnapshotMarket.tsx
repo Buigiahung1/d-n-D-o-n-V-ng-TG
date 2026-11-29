@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Minus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import {
   Area,
   Bar,
@@ -17,7 +17,7 @@ import { useMarket } from "../app/market";
 import { useStore } from "../app/store";
 import { dateLabel, number } from "../services/config";
 import type { GoldRecord } from "../services/types";
-import { Skeleton } from "./ui";
+import { Skeleton, TrendBadge } from "./ui";
 
 type CandleDatum = GoldRecord & {
   candleRange: [number, number];
@@ -459,22 +459,11 @@ export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolea
         <div className="trading-stats-bar">
           <div className="trading-stat-item">
             <span>Biến động ({selectedRange.label})</span>
-            <b
-              className={`quote-change-badge ${
-                periodDiff > 0 ? "is-up" : periodDiff < 0 ? "is-down" : "is-flat"
-              }`}
-            >
-              {periodDiff > 0 ? (
-                <ArrowUp size={13} strokeWidth={2.5} aria-hidden="true" />
-              ) : periodDiff < 0 ? (
-                <ArrowDown size={13} strokeWidth={2.5} aria-hidden="true" />
-              ) : (
-                <Minus size={13} strokeWidth={2.5} aria-hidden="true" />
-              )}
+            <TrendBadge direction={periodDiff} iconSize={13}>
               {periodDiff > 0 ? "+" : ""}
               {number(periodDiff, 2)} USD ({periodDiff > 0 ? "+" : ""}
               {number(periodPct, 2)}%)
-            </b>
+            </TrendBadge>
           </div>
           <div className="trading-stat-item">
             <span>Đỉnh kỳ ({dateLabel(maxRow.date)})</span>

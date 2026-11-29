@@ -49,16 +49,17 @@ test("candlestick chart, Candle/Line toggle, range tabs and multi-session foreca
     if (p === "/api/auth/csrf") {
       return route.fulfill({ json: { csrfToken: "csrf-e2e-token" } });
     }
-    if (p === "/api/auth/me") {
+    if (p === "/api/auth/session" || p === "/api/auth/me") {
+      const account = {
+        id: "admin-1",
+        name: "QA Admin",
+        email: "admin@example.test",
+        role: "admin",
+        balance: 0,
+        locked: false,
+      };
       return route.fulfill({
-        json: {
-          id: "admin-1",
-          name: "QA Admin",
-          email: "admin@example.test",
-          role: "admin",
-          balance: 0,
-          locked: false,
-        },
+        json: p === "/api/auth/session" ? { authenticated: true, account } : account,
       });
     }
     if (p === "/api/models") {
@@ -215,10 +216,16 @@ test("candlestick chart, Candle/Line toggle, range tabs and multi-session foreca
   await ohlcPanel.getByRole("button", { name: "1T", exact: true }).click();
   await expect(ohlcPanel.locator(".recharts-bar-rectangle rect")).toHaveCount(22);
 
-  // Intraday live quote panel is hidden on Overview (/)
+  // Intraday live quote panel is hidden on Overview (/), while expanded overview blocks are visible
   await page.goto("/");
   await expect(page.locator(".snapshot-ohlc-chart")).toBeVisible();
   await expect(page.locator(".snapshot-intraday-chart")).toHaveCount(0);
+  await expect(page.locator(".session-kpi-strip")).toBeVisible();
+  await expect(page.locator(".period-perf-section")).toBeVisible();
+  await expect(page.locator(".overview-insights-grid")).toBeVisible();
+  await expect(page.locator(".overview-heatmap-panel")).toBeVisible();
+  await expect(page.locator(".overview-calc-panel")).toBeVisible();
+  await expect(page.locator(".overview-freshness-panel")).toBeVisible();
 
   // 2. Multi-session forecast with history line, ±1xRMSE band, and Naive baseline
   await page.goto("/du-doan");
@@ -238,6 +245,11 @@ test("candlestick chart, Candle/Line toggle, range tabs and multi-session foreca
   await page.goto("/mo-hinh");
   await expect(page.locator(".rmse-horizon-panel")).toBeVisible();
   await expect(page.getByRole("heading", { name: "RMSE theo mốc phiên" })).toBeVisible();
+
+  // 4. Personal Profile (/tai-khoan) displays member forecast & model usage analytics
+  await page.goto("/tai-khoan");
+  await expect(page.locator(".account-stats-panel")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Thống kê hoạt động dự báo & sử dụng mô hình" })).toBeVisible();
 
   expect(errors).toEqual([]);
   await context.close();

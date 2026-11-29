@@ -81,8 +81,14 @@ def notification(browser, order, status="paid", amount=None, receipt="receipt-te
 
 def test_auth_session_csrf_revocation_and_hash(setup):
     app, _ = setup
+    guest = TestClient(app)
+    guest_state = guest.get("/api/auth/session")
+    assert guest_state.status_code == 200 and guest_state.json() == {"authenticated": False, "account": None}
+    assert guest.get("/api/auth/me").status_code == 401
+
     a, user = client(app)
     assert user["balance"] == 0 and user["role"] == "user"
+    assert a.get("/api/auth/session").json() == {"authenticated": True, "account": user}
     assert a.get("/api/auth/me").status_code == 200
     assert a.patch("/api/auth/me", json={"name": "Intruder"}).status_code == 403
     assert mutate(a, "PATCH", "/auth/me", {"name": "Updated"}).json()["name"] == "Updated"

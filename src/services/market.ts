@@ -108,6 +108,34 @@ export function sourceIsLive(timestamp: string, now = Date.now(), maxMinutes = 2
   const time = Date.parse(timestamp);
   return Number.isFinite(time) && time <= now + 5 * 60_000 && now - time <= maxMinutes * 60_000;
 }
+
+export interface SpotStatusMeta {
+  label: string;
+  badgeColor: "gold" | "green" | "muted" | "red";
+  dotColor: string;
+}
+
+/** Derive consistent status label and colors for the Gold API spot feed. */
+export function getSpotStatusMeta(input: {
+  hasQuote: boolean;
+  hasError: boolean;
+  stale: boolean;
+  live: boolean;
+}): SpotStatusMeta {
+  if (!input.hasQuote) {
+    return { label: "Chưa có báo giá", badgeColor: "gold", dotColor: "var(--red)" };
+  }
+  if (input.hasError) {
+    return { label: "Mất kết nối", badgeColor: "red", dotColor: "var(--red)" };
+  }
+  if (input.stale) {
+    return { label: "Dữ liệu cũ", badgeColor: "gold", dotColor: "var(--gold)" };
+  }
+  if (input.live) {
+    return { label: "Trực tiếp", badgeColor: "green", dotColor: "var(--green)" };
+  }
+  return { label: "Có độ trễ", badgeColor: "muted", dotColor: "var(--gold)" };
+}
 export function marketTimestamp(timestamp: string) {
   return `${new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",

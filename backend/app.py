@@ -340,6 +340,16 @@ def create_app(settings=None, inference=None):
             login_session(db, response, user)
             return account(user)
 
+    @app.get("/api/auth/session")
+    def session_status(request: Request):
+        """Return session state with HTTP 200 for guests to avoid 401 console noise on boot."""
+        with transaction() as db:
+            try:
+                user = current(db, request, optional=True)
+            except HTTPException:
+                user = None
+            return {"authenticated": user is not None, "account": account(user) if user else None}
+
     @app.get("/api/auth/me")
     def me(request: Request):
         with transaction() as db:

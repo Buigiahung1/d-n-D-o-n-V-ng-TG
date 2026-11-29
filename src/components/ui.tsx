@@ -1,11 +1,14 @@
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   Check,
   ChevronRight,
   CircleAlert,
   Info,
   LoaderCircle,
+  Minus,
   X,
 } from "lucide-react";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
@@ -107,6 +110,24 @@ export function Skeleton({
   style?: CSSProperties;
 }) {
   return <span aria-hidden="true" className={`skeleton ${className}`.trim()} style={style} />;
+}
+export function TrendBadge({
+  direction,
+  children,
+  iconSize = 13,
+}: {
+  direction: number;
+  children: ReactNode;
+  iconSize?: number;
+}) {
+  const tone = direction > 0 ? "is-up" : direction < 0 ? "is-down" : "is-flat";
+  const Icon = direction > 0 ? ArrowUp : direction < 0 ? ArrowDown : Minus;
+  return (
+    <b className={`quote-change-badge ${tone}`}>
+      <Icon size={iconSize} strokeWidth={2.5} aria-hidden="true" />
+      {children}
+    </b>
+  );
 }
 export function TextLink({
   to,
