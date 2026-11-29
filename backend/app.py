@@ -190,7 +190,9 @@ def create_app(settings=None, inference=None):
             # No exception text, SQL, headers, bodies, passwords or account data in logs.
             logging.getLogger("lbv").error("request_failed trace=%s", trace)
             response = JSONResponse({"code": "INTERNAL_ERROR", "traceId": trace}, status_code=500)
-        response.headers.update({"X-Request-ID": trace, "Cache-Control": "no-store",
+        cache_policy = ("public, max-age=31536000, immutable"
+                        if request.url.path.startswith("/assets/") else "no-store")
+        response.headers.update({"X-Request-ID": trace, "Cache-Control": cache_policy,
                                  "X-Content-Type-Options": "nosniff"})
         return response
 
