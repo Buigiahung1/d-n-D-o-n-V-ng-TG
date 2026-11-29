@@ -49,16 +49,17 @@ test("candlestick chart, Candle/Line toggle, range tabs and multi-session foreca
     if (p === "/api/auth/csrf") {
       return route.fulfill({ json: { csrfToken: "csrf-e2e-token" } });
     }
-    if (p === "/api/auth/me") {
+    if (p === "/api/auth/session" || p === "/api/auth/me") {
+      const account = {
+        id: "admin-1",
+        name: "QA Admin",
+        email: "admin@example.test",
+        role: "admin",
+        balance: 0,
+        locked: false,
+      };
       return route.fulfill({
-        json: {
-          id: "admin-1",
-          name: "QA Admin",
-          email: "admin@example.test",
-          role: "admin",
-          balance: 0,
-          locked: false,
-        },
+        json: p === "/api/auth/session" ? { authenticated: true, account } : account,
       });
     }
     if (p === "/api/models") {

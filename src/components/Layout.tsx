@@ -159,7 +159,7 @@ export default function Layout() {
           )}
         </nav>
         <div className="sidebar-bottom">
-          <nav className="main-nav secondary-nav">
+          <nav className="main-nav secondary-nav" aria-label="Tài liệu và giới thiệu">
             <NavLink to="/huong-dan" onClick={() => setMobile(false)} className="nav-item">
               <BookOpen size={18} strokeWidth={1.7} />
               <span>Hướng dẫn sử dụng</span>

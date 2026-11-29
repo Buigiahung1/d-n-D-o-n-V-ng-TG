@@ -133,10 +133,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (failure?.status === "rejected") setError(failure.reason.message);
     });
     const session = api
-      .get<Account>("/auth/me")
-      .then((account) => updateState((s) => ({ ...s, accounts: [account], currentId: account.id })))
+      .get<{ authenticated: boolean; account: Account | null }>("/auth/session")
+      .then(({ account }) => {
+        if (account) updateState((s) => ({ ...s, accounts: [account], currentId: account.id }));
+      })
       .catch((e) => {
-        if (!(e instanceof ApiError && e.status === 401)) setError(e.message);
+        setError(e.message);
       });
     Promise.all([market, session]).finally(() => setLoading(false));
   }, []);
