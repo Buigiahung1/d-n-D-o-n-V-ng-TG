@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useStore } from "../app/store";
 import { Logo } from "../components/Layout";
+import { AccountForecastStats } from "../components/AccountForecastStats";
 import { Badge, Notice, PageTitle, PanelTitle, Spinner } from "../components/ui";
 import { USE_MOCKS } from "../services/config";
 import { api } from "../services/api";
@@ -429,6 +430,7 @@ export default function Account() {
           </section>
         </div>
       </div>
+      <AccountForecastStats />
     </>
   );
 }

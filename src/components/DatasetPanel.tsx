@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../services/api";
+import { api, friendlyError } from "../services/api";
 import { API_BASE_URL, USE_MOCKS } from "../services/config";
 import { useStore } from "../app/store";
 type Dataset = { dataset_version: string; raw_files: { name: string; rows: number; first: string; last: string; sha256: string }[];
@@ -8,7 +8,7 @@ export function DatasetPanel() {
   const { role } = useStore();
   const [data, setData] = useState<Dataset>();
   const [error, setError] = useState("");
-  useEffect(() => { if (!USE_MOCKS) api.get<Dataset>("/models/dataset").then(setData).catch((e) => setError(e.message)); }, []);
+  useEffect(() => { if (!USE_MOCKS) api.get<Dataset>("/models/dataset").then(setData).catch((e) => setError(friendlyError(e))); }, []);
   if (USE_MOCKS) return null;
   return <section className="panel" style={{ padding: 24, marginBottom: 24 }} aria-label="Raw data và cách chia tập">
     <h2>Raw data & Train / Validation / Test</h2>

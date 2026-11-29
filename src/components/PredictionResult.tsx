@@ -13,41 +13,11 @@ import {
 import { useMarket } from "../app/market";
 import { useStore } from "../app/store";
 import { MODEL_COLORS } from "../mocks/data";
-import { evaluationStats } from "../mocks/evaluation-runs";
-import { api } from "../services/api";
-import { API_BASE_URL, dateLabel, FX_RATE, number, toVnd, USE_MOCKS } from "../services/config";
+import { dateLabel, FX_RATE, number, toVnd, USE_MOCKS } from "../services/config";
+import { extractRmseByStep, fetchCachedEvaluations } from "../services/evaluations";
 import { marketTimestamp } from "../services/market";
-import type { EvaluationRun, ModelId, Prediction } from "../services/types";
+import type { ModelId, Prediction } from "../services/types";
 import { Badge, TextLink } from "./ui";
-
-let cachedEvalPromise: Promise<Record<number, Partial<Record<ModelId, number>>>> | null = null;
-function loadEvaluationRmseByStep(): Promise<Record<number, Partial<Record<ModelId, number>>>> {
-  if (!cachedEvalPromise) {
-    cachedEvalPromise = api
-      .get<EvaluationRun[]>("/models/evaluation")
-      .then((runs) => {
-        const map: Record<number, Partial<Record<ModelId, number>>> = {};
-        for (const run of runs) {
-          if (run.instrument !== "XAU/USD") continue;
-          const match = /^(\d+)\s+phiên$/.exec(run.horizon);
-          if (!match) continue;
-          const step = Number(match[1]);
-          const perModel: Partial<Record<ModelId, number>> = {};
-          for (const id of Object.keys(run.modelVersions) as ModelId[]) {
-            const stats = evaluationStats(run, id);
-            if (stats && Number.isFinite(stats.rmse)) perModel[id] = stats.rmse;
-          }
-          map[step] = perModel;
-        }
-        return map;
-      })
-      .catch(() => {
-        cachedEvalPromise = null;
-        return {};
-      });
-  }
-  return cachedEvalPromise;
-}
 
 export function PredictionResult({
   prediction,
@@ -74,10 +44,10 @@ export function PredictionResult({
   }, [prediction.id, prediction.modelIds]);
 
   useEffect(() => {
-    if (prediction.research && !prediction.rmseByDate && API_BASE_URL && !USE_MOCKS) {
+    if (prediction.research && !prediction.rmseByDate) {
       let active = true;
-      void loadEvaluationRmseByStep().then((res) => {
-        if (active) setFallbackRmse(res);
+      void fetchCachedEvaluations().then((runs) => {
+        if (active) setFallbackRmse(extractRmseByStep(runs));
       });
       return () => {
         active = false;
