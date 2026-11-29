@@ -1,5 +1,30 @@
 from dataclasses import dataclass
 import os
+from pathlib import Path
+
+DEFAULT_ENV_FILE = Path(__file__).resolve().parent / ".env"
+
+
+def _read_env_file(path: Path) -> dict[str, str]:
+    """Parse key=value pairs from a local .env file without mutating os.environ."""
+    if not path.is_file():
+        return {}
+    values: dict[str, str] = {}
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+        key, sep, val = line.partition("=")
+        key = key.strip()
+        if not sep or not key:
+            continue
+        val = val.strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+            val = val[1:-1]
+        values[key] = val
+    return values
 
 
 @dataclass(frozen=True)
@@ -15,18 +40,24 @@ class Settings:
     research_bundle: str = ""
 
     @classmethod
-    def from_env(cls):
+    def from_env(cls, env_file: Path | None = None):
+        explicit_env = os.getenv("APP_ENV", "local")
+        should_read_dotenv = env_file is not None or (
+            explicit_env == "local" and "PYTEST_CURRENT_TEST" not in os.environ
+        )
+        file_values = _read_env_file(env_file or DEFAULT_ENV_FILE) if should_read_dotenv else {}
+        env = {**file_values, **os.environ}
         value = cls(
-            database_url=os.getenv("DATABASE_URL", cls.database_url),
-            environment=os.getenv("APP_ENV", "local"),
-            origins=tuple(x.strip() for x in os.getenv(
+            database_url=env.get("DATABASE_URL", cls.database_url),
+            environment=env.get("APP_ENV", "local"),
+            origins=tuple(x.strip() for x in env.get(
                 "ALLOWED_ORIGINS", ",".join(cls.origins)).split(",") if x.strip()),
-            secure_cookie=os.getenv("COOKIE_SECURE", "false").lower() == "true",
-            session_hours=int(os.getenv("SESSION_HOURS", "12")),
-            sandbox_secret=os.getenv("SANDBOX_PAYMENT_SECRET", ""),
-            sandbox_merchant=os.getenv("SANDBOX_MERCHANT", "lbv-local"),
-            serve_frontend=os.getenv("SERVE_FRONTEND", "false").lower() == "true",
-            research_bundle=os.getenv("RESEARCH_BUNDLE", ""),
+            secure_cookie=env.get("COOKIE_SECURE", "false").lower() == "true",
+            session_hours=int(env.get("SESSION_HOURS", "12")),
+            sandbox_secret=env.get("SANDBOX_PAYMENT_SECRET", ""),
+            sandbox_merchant=env.get("SANDBOX_MERCHANT", "lbv-local"),
+            serve_frontend=env.get("SERVE_FRONTEND", "false").lower() == "true",
+            research_bundle=env.get("RESEARCH_BUNDLE", ""),
         )
         if not 1 <= value.session_hours <= 24:
             raise ValueError("SESSION_HOURS must be 1..24")
@@ -44,6 +75,6 @@ class Settings:
         if value.sandbox_secret and (len(value.sandbox_secret) < 32 or value.environment == "production"):
             raise ValueError("Local simulator requires a 32+ character secret and cannot run in production")
         # A provider-specific verified adapter is intentionally not installed yet.
-        if os.getenv("PAYMENTS_ENABLED", "false").lower() != "false":
+        if env.get("PAYMENTS_ENABLED", "false").lower() != "false":
             raise ValueError("Payment adapter has not passed the release gate")
         return value
