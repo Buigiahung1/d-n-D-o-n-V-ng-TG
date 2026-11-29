@@ -1,13 +1,50 @@
+import { Suspense, lazy, type ReactNode } from "react";
 import { createBrowserRouter } from "react-router";
 import Layout from "../components/Layout";
 import Dashboard from "../pages/Dashboard";
-import GoldPrices from "../pages/GoldPrices";
-import Forecast, { PredictionDetail, PredictionHistory } from "../pages/Forecast";
-import Models from "../pages/Models";
-import WalletPage, { Checkout } from "../pages/Wallet";
-import Account, { Auth, Protected } from "../pages/Account";
-import Guide, { About, NotFound } from "../pages/Information";
-import Admin from "../pages/Admin";
+import { Protected } from "../pages/ProtectedRoute";
+import { Spinner } from "../components/ui";
+
+const GoldPrices = lazy(() => import("../pages/GoldPrices"));
+const Forecast = lazy(() => import("../pages/Forecast"));
+const PredictionHistory = lazy(() =>
+  import("../pages/Forecast").then((m) => ({ default: m.PredictionHistory })),
+);
+const PredictionDetail = lazy(() =>
+  import("../pages/Forecast").then((m) => ({ default: m.PredictionDetail })),
+);
+const Models = lazy(() => import("../pages/Models"));
+const WalletPage = lazy(() => import("../pages/Wallet"));
+const Checkout = lazy(() =>
+  import("../pages/Wallet").then((m) => ({ default: m.Checkout })),
+);
+const Account = lazy(() => import("../pages/Account"));
+const Auth = lazy(() =>
+  import("../pages/Account").then((m) => ({ default: m.Auth })),
+);
+const Guide = lazy(() => import("../pages/Information"));
+const About = lazy(() =>
+  import("../pages/Information").then((m) => ({ default: m.About })),
+);
+const NotFound = lazy(() =>
+  import("../pages/Information").then((m) => ({ default: m.NotFound })),
+);
+const Admin = lazy(() => import("../pages/Admin"));
+
+function PageLoader({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="empty">
+          <Spinner />
+          <p>Đang tải không gian làm việc…</p>
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+}
 
 export const router = createBrowserRouter([
   {
@@ -15,19 +52,21 @@ export const router = createBrowserRouter([
     Component: Layout,
     children: [
       { index: true, Component: Dashboard },
-      { path: "gia-vang", Component: GoldPrices },
-      { path: "du-doan", Component: Forecast },
-      { path: "mo-hinh", Component: Models },
-      { path: "huong-dan", Component: Guide },
-      { path: "gioi-thieu", Component: About },
-      { path: "dang-nhap", element: <Auth /> },
-      { path: "dang-nhap-admin", element: <Auth adminMode /> },
-      { path: "dang-ky", element: <Auth register /> },
+      { path: "gia-vang", element: <PageLoader><GoldPrices /></PageLoader> },
+      { path: "du-doan", element: <PageLoader><Forecast /></PageLoader> },
+      { path: "mo-hinh", element: <PageLoader><Models /></PageLoader> },
+      { path: "huong-dan", element: <PageLoader><Guide /></PageLoader> },
+      { path: "gioi-thieu", element: <PageLoader><About /></PageLoader> },
+      { path: "dang-nhap", element: <PageLoader><Auth /></PageLoader> },
+      { path: "dang-nhap-admin", element: <PageLoader><Auth adminMode /></PageLoader> },
+      { path: "dang-ky", element: <PageLoader><Auth register /></PageLoader> },
       {
         path: "tai-khoan",
         element: (
           <Protected>
-            <Account />
+            <PageLoader>
+              <Account />
+            </PageLoader>
           </Protected>
         ),
       },
@@ -35,7 +74,9 @@ export const router = createBrowserRouter([
         path: "lich-su-du-doan",
         element: (
           <Protected>
-            <PredictionHistory />
+            <PageLoader>
+              <PredictionHistory />
+            </PageLoader>
           </Protected>
         ),
       },
@@ -43,7 +84,9 @@ export const router = createBrowserRouter([
         path: "lich-su-du-doan/:id",
         element: (
           <Protected>
-            <PredictionDetail />
+            <PageLoader>
+              <PredictionDetail />
+            </PageLoader>
           </Protected>
         ),
       },
@@ -51,7 +94,9 @@ export const router = createBrowserRouter([
         path: "token",
         element: (
           <Protected>
-            <WalletPage />
+            <PageLoader>
+              <WalletPage />
+            </PageLoader>
           </Protected>
         ),
       },
@@ -59,7 +104,9 @@ export const router = createBrowserRouter([
         path: "token/thanh-toan",
         element: (
           <Protected>
-            <Checkout />
+            <PageLoader>
+              <Checkout />
+            </PageLoader>
           </Protected>
         ),
       },
@@ -67,7 +114,9 @@ export const router = createBrowserRouter([
         path: "token/don-nap/:id",
         element: (
           <Protected>
-            <Checkout />
+            <PageLoader>
+              <Checkout />
+            </PageLoader>
           </Protected>
         ),
       },
@@ -82,11 +131,13 @@ export const router = createBrowserRouter([
         path,
         element: (
           <Protected admin>
-            <Admin />
+            <PageLoader>
+              <Admin />
+            </PageLoader>
           </Protected>
         ),
       })),
-      { path: "*", Component: NotFound },
+      { path: "*", element: <PageLoader><NotFound /></PageLoader> },
     ],
   },
 ]);
