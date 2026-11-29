@@ -17,7 +17,7 @@ from backend.train_submission import (CONFIG, SEED, START, VAL, TEST, Recurrent,
 POLICY = {"folds": [2022, 2023, 2024, 2025],
           "rank": ["mean_fold_RMSE", "mean_fold_MAE", "negative_mean_RMSE_improvement_vs_Naive"],
           "ensemble": "minimum Validation-2025 RMSE, then MAE; positive weights 0.1 grid", "refit": False}
-HORIZONS = tuple(range(1, 8)) + (22, 66)
+HORIZONS = tuple(range(1, 8))
 
 
 def development_folds(items):

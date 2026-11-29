@@ -65,6 +65,7 @@ interface Store {
   updateOrder: (id: string, status?: OrderStatus) => Promise<void>;
   updateState: (updater: (state: DemoState) => DemoState) => void;
   saveProfile: (name: string) => Promise<void>;
+  refreshGold: () => Promise<void>;
 }
 const Context = createContext<Store>(null!);
 
@@ -272,12 +273,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       )
         throw new Error("Có mô hình đang tạm ngưng hoặc không hỗ trợ số phiên đã chọn.");
       if (!USE_MOCKS) {
-        const result = await postOnce<Prediction>(`predict:${current?.id || "guest"}`, "/predict", {
+        const raw = await postOnce<Prediction>(`predict:${current?.id || "guest"}`, "/predict", {
           modelIds,
           horizon,
           series: instrument,
           ...(options.requestedHorizon ? { requested_horizon: options.requestedHorizon } : {}),
         });
+        const result = !raw.fx && options.fx ? { ...raw, fx: options.fx } : raw;
         if (current) {
           updateState((prev) => ({
             ...prev,
@@ -412,6 +414,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         updateOrder,
         updateState,
         saveProfile,
+        refreshGold: async () => {
+          if (USE_MOCKS || !API_BASE_URL) return;
+          const gold = await api.get<GoldRecord[]>("/gold/history");
+          updateState((s) => ({
+            ...s,
+            gold: [...gold].sort((a, b) => a.date.localeCompare(b.date)),
+          }));
+        },
       }}
     >
       {children}

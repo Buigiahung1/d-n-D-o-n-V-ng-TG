@@ -8,7 +8,7 @@ import {
   LoaderCircle,
   X,
 } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
 
 export function Badge({
@@ -98,6 +98,15 @@ export function Notice({
 }
 export function Spinner() {
   return <LoaderCircle size={18} className="spin" />;
+}
+export function Skeleton({
+  className = "",
+  style,
+}: {
+  className?: string;
+  style?: CSSProperties;
+}) {
+  return <span aria-hidden="true" className={`skeleton ${className}`.trim()} style={style} />;
 }
 export function TextLink({
   to,

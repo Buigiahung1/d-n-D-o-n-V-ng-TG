@@ -23,7 +23,7 @@ import {
   monthLabel,
   type HistoricalGoldPoint,
 } from "../services/gold-history";
-import { Empty, Notice } from "./ui";
+import { Empty, Notice, Skeleton } from "./ui";
 
 export function SpotGoldChart() {
   const { quote } = useMarket();
@@ -162,10 +162,14 @@ export function SpotGoldChart() {
       </div>
       <div className="spot-history-frame">
         {history.length < 2 ? (
-          <Empty
-            title={loading ? "Đang tải lịch sử giá vàng…" : "Chưa có lịch sử giá hợp lệ"}
-            description="Chỉ vẽ khi nhận được dữ liệu từ nguồn. Không tạo đường giá hoặc nến giả."
-          />
+          loading ? (
+            <Skeleton className="skeleton-chart" />
+          ) : (
+            <Empty
+              title="Chưa có lịch sử giá hợp lệ"
+              description="Chỉ vẽ khi nhận được dữ liệu từ nguồn. Không tạo đường giá hoặc nến giả."
+            />
+          )
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart

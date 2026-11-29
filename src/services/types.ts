@@ -64,6 +64,8 @@ export interface Prediction {
   pointOnly?: boolean;
   demonstration?: boolean;
   fx?: { rate: number; updatedAt: string };
+  rmseByDate?: Record<string, Partial<Record<ModelId, number>>>;
+  bandLabel?: string;
 }
 export interface Order {
   environment?: "local-simulator";
@@ -124,5 +126,10 @@ export interface EvaluationRun {
   datasetVersion: string;
   demonstration: boolean;
   modelVersions: Partial<Record<ModelId, string>>;
-  points: { date: string; actual: number; values: Partial<Record<ModelId | "Naive", number>> }[];
+  points: {
+    date: string;
+    anchorDate?: string;
+    actual: number;
+    values: Partial<Record<ModelId | "Naive", number>>;
+  }[];
 }

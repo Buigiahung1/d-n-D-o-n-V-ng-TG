@@ -86,18 +86,34 @@ class ResearchInference:
         row = self.rows[-1]
         if timestamp(row["available_at"]) > datetime.now(timezone.utc):
             raise HTTPException(503, "DATASET_NOT_READY")
-        values = self.values_at(len(self.rows) - 1, horizon)
+        steps = set(range(1, horizon + 1)) if all(h in self.loaded for h in range(1, horizon + 1)) else {horizon}
         target = date.fromisoformat(row["date"])
-        for _ in range(horizon):
+        points = []
+        rmse_by_date = {}
+        for step in range(1, horizon + 1):
             target += timedelta(days=1)
             while target.weekday() > 4:
                 target += timedelta(days=1)
+            if step in steps:
+                values = self.values_at(len(self.rows) - 1, step)
+                iso = target.isoformat()
+                points.append({"date": iso, "values": {name: values[name] for name in options["modelIds"]}})
+                metrics_map = self.summary.get("horizons", {}).get(str(step), {}).get("metrics", {})
+                step_rmse = {
+                    name: float(metrics_map[name]["rmse"])
+                    for name in options["modelIds"]
+                    if name in metrics_map and isinstance(metrics_map[name].get("rmse"), (int, float))
+                }
+                if step_rmse:
+                    rmse_by_date[iso] = step_rmse
         return {"modelIds": options["modelIds"], "horizon": horizon, "requestedHorizon": "sessions",
                 "versions": {name: self.summary["horizons"][str(horizon)]["evaluation_run_id"] for name in options["modelIds"]},
                 "evaluation_run_id": self.summary["horizons"][str(horizon)]["evaluation_run_id"],
                 "lastClose": row["close"], "lastDate": row["date"], "anchorAsOf": row["available_at"],
-                "anchorKind": "close", "instrument": "XAU/USD", "pointOnly": True, "research": True,
+                "anchorKind": "close", "instrument": "XAU/USD", "pointOnly": len(points) == 1, "research": True,
                 "label": "Dự báo thử nghiệm từ snapshot · không phải báo giá trực tiếp",
                 "calendarAssumption": "Ngày đích ước tính theo thứ Hai–thứ Sáu; chưa xác minh lịch nghỉ của nguồn",
-                "targetDate": target.isoformat(), "issuedAt": datetime.now(timezone.utc).isoformat(),
-                "points": [{"date": target.isoformat(), "values": {name: values[name] for name in options["modelIds"]}}]}
+                "targetDate": points[-1]["date"], "issuedAt": datetime.now(timezone.utc).isoformat(),
+                "rmseByDate": rmse_by_date,
+                "bandLabel": "Dải tham khảo ±1×RMSE từ backtest 2026",
+                "points": points}
