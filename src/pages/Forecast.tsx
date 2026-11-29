@@ -3,9 +3,9 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { ArrowRight, ChartNoAxesCombined, ChevronRight, LockKeyhole } from "lucide-react";
 import { useStore } from "../app/store";
 import { useMarket } from "../app/market";
-import { Badge, Empty, Notice, PageTitle, PanelTitle, Spinner, TextLink } from "../components/ui";
+import { Badge, Empty, Notice, PageTitle, PanelTitle, Skeleton, Spinner, TextLink } from "../components/ui";
 import { PredictionResult } from "../components/PredictionResult";
-import { dateLabel, USE_MOCKS } from "../services/config";
+import { dateLabel, number, USE_MOCKS } from "../services/config";
 import {
   forecastCost,
   forecastPlan,
@@ -16,8 +16,20 @@ import {
 import { marketTimestamp, sourceIsStale } from "../services/market";
 import { makeFuturePrediction } from "../mocks/forecast";
 import type { ForecastHorizon, Instrument, ModelId, Prediction } from "../services/types";
-import { api } from "../services/api";
+import { api, friendlyError } from "../services/api";
 export { PredictionResult };
+
+function addBusinessDays(isoDate: string, steps: number): string {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  if (!Number.isFinite(d.getTime())) return isoDate;
+  for (let i = 0; i < steps; i++) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    while (d.getUTCDay() === 0 || d.getUTCDay() === 6) {
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+  }
+  return d.toISOString().slice(0, 10);
+}
 
 function readDraft() {
   try {
@@ -154,11 +166,15 @@ export default function Forecast() {
           : await predict(options),
       );
     } catch (e) {
-      setError((e as Error).message);
+      setError(friendlyError(e));
     } finally {
       setLoading(false);
     }
   }
+  const snapshotTargetDate =
+    research && lastComex && effectiveHorizon === "sessions"
+      ? addBusinessDays(lastComex.date, plan.steps)
+      : null;
   return (
     <>
       <PageTitle
@@ -171,10 +187,33 @@ export default function Forecast() {
           Ngày chạy <b>{dateLabel(plan.runDate)}</b>
         </span>
         <span>
-          {research ? "Ngày đích tính từ snapshot; xem kết quả API" : <>Ngày đích dự kiến <b>{dateLabel(plan.targetDate)}</b></>}
+          {research ? (
+            snapshotTargetDate ? (
+              <>
+                Ngày đích dự kiến <b>{dateLabel(snapshotTargetDate)}</b>{" "}
+                <small style={{ color: "var(--muted)" }}>
+                  (từ Close {dateLabel(lastComex!.date)})
+                </small>
+              </>
+            ) : (
+              "Mốc lịch chưa có lịch giao dịch kiểm định"
+            )
+          ) : (
+            <>
+              Ngày đích dự kiến <b>{dateLabel(plan.targetDate)}</b>
+            </>
+          )}
         </span>
         {USE_MOCKS && <Badge color="muted">Minh họa · Chưa kết nối model thật</Badge>}
-        {research && <Badge color="muted">Thử nghiệm từ snapshot · Chỉ 1 và 5 phiên · Chưa vượt Naive</Badge>}
+        {research && (
+          <Badge color="muted">
+            Thử nghiệm từ snapshot ·{" "}
+            {availableSessions.length > 1
+              ? `${availableSessions[0]}–${availableSessions[availableSessions.length - 1]} phiên`
+              : `${availableSessions[0] ?? 1} phiên`}{" "}
+            · Chưa vượt Naive
+          </Badge>
+        )}
       </div>
       <div className="forecast-layout">
         <section className="panel forecast-form">
@@ -432,6 +471,7 @@ export function PredictionHistory() {
   const { state, user } = useStore();
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
+  const closeByDate = new Map(state.gold.map((r) => [r.date, r.close]));
   const records = state.predictions.filter(
     (p) =>
       p.userId === user?.id &&
@@ -443,7 +483,7 @@ export function PredictionHistory() {
       <PageTitle
         eyebrow="GÓC NHÌN ĐÃ LƯU"
         title="Lịch sử dự báo"
-        description="Xem lại từng phân tích, tiếp nối những góc nhìn của bạn."
+        description="Xem lại từng phân tích và đối chiếu sai số khi phiên đích đã khép lại."
         action={
           <Link className="button button-gold" to="/du-doan">
             <ChartNoAxesCombined size={16} />
@@ -483,26 +523,59 @@ export function PredictionHistory() {
                   <th>Thời gian</th>
                   <th>Mô hình</th>
                   <th className="num">Số phiên</th>
+                  <th>Ngày đích</th>
+                  <th className="num">Dự báo</th>
+                  <th className="num">Thực tế</th>
+                  <th className="num">Sai số</th>
                   <th className="num">Token</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
-                {records.map((p) => (
-                  <tr key={p.id}>
-                    <td className="text-strong">{p.id}</td>
-                    <td>{new Date(p.createdAt).toLocaleString("vi-VN")}</td>
-                    <td>{p.modelIds.join(", ")}</td>
-                    <td className="num">{p.horizon}</td>
-                    <td className="num">{p.cost ? `−${p.cost}` : "0"}</td>
-                    <td>
-                      <Link className="text-link" to={`/lich-su-du-doan/${p.id}`}>
-                        Xem lại
-                        <ChevronRight size={14} />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                {records.map((p) => {
+                  const targetPt = p.points.at(-1);
+                  const tDate = p.targetDate || targetPt?.date;
+                  const primary = p.modelIds[0];
+                  const predVal = primary ? targetPt?.values[primary] : undefined;
+                  const canCompare = p.anchorKind === "close" || !p.instrument;
+                  const actualVal =
+                    tDate && canCompare ? closeByDate.get(tDate) : undefined;
+                  const diff =
+                    actualVal != null && predVal != null ? predVal - actualVal : undefined;
+                  return (
+                    <tr key={p.id}>
+                      <td className="text-strong">{p.id}</td>
+                      <td>{new Date(p.createdAt).toLocaleString("vi-VN")}</td>
+                      <td>{p.modelIds.join(", ")}</td>
+                      <td className="num">{p.horizon}</td>
+                      <td>{tDate ? dateLabel(tDate) : "—"}</td>
+                      <td className="num">
+                        {predVal != null ? number(predVal, 2) : "—"}
+                      </td>
+                      <td className="num">
+                        {actualVal != null ? (
+                          number(actualVal, 2)
+                        ) : (
+                          <span style={{ color: "var(--muted)" }}>Chưa có Close</span>
+                        )}
+                      </td>
+                      <td
+                        className={`num ${diff == null ? "" : Math.abs(diff) < 1e-6 ? "" : diff > 0 ? "positive" : "error-text"}`.trim()}
+                      >
+                        {diff != null
+                          ? `${diff >= 0 ? "+" : ""}${number(diff, 2)} (${number((Math.abs(diff) / actualVal!) * 100, 2)}%)`
+                          : "—"}
+                      </td>
+                      <td className="num">{p.cost ? `−${p.cost}` : "0"}</td>
+                      <td>
+                        <Link className="text-link" to={`/lich-su-du-doan/${p.id}`}>
+                          Xem lại
+                          <ChevronRight size={14} />
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -526,13 +599,17 @@ export function PredictionDetail() {
   const { id } = useParams();
   const { state, user } = useStore();
   const [remote, setRemote] = useState<Prediction | null>(null);
+  const [fetching, setFetching] = useState(!USE_MOCKS && !!id);
   const [error, setError] = useState("");
   useEffect(() => {
-    if (!USE_MOCKS && id)
+    if (!USE_MOCKS && id) {
+      setFetching(true);
       api
         .get<Prediction>(`/predictions/${encodeURIComponent(id)}`)
         .then(setRemote)
-        .catch((e) => setError(e.message));
+        .catch((e) => setError(friendlyError(e)))
+        .finally(() => setFetching(false));
+    }
   }, [id]);
   const prediction =
     state.predictions.find((p) => p.id === id && p.userId === user?.id) ||
@@ -547,6 +624,10 @@ export function PredictionDetail() {
       {error && <Notice tone="error">{error}</Notice>}
       {prediction ? (
         <PredictionResult prediction={prediction} />
+      ) : fetching ? (
+        <section className="panel" style={{ padding: 24 }}>
+          <Skeleton className="skeleton-chart" style={{ height: 320 }} />
+        </section>
       ) : (
         <Empty
           title="Không tìm thấy dự báo"

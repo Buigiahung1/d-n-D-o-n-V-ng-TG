@@ -11,7 +11,7 @@ export default function GoldPrices() {
       />
       <div id="spot-content" className="spot-prices-page">
         <MarketSummary />
-        <MarketChart />
+        <MarketChart showIntraday />
         <MarketSources />
       </div>
     </>

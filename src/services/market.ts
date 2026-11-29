@@ -104,6 +104,10 @@ export function sourceIsStale(timestamp: string, now = Date.now(), hours = 36) {
   const time = Date.parse(timestamp);
   return !Number.isFinite(time) || time > now + 5 * 60_000 || now - time > hours * 3_600_000;
 }
+export function sourceIsLive(timestamp: string, now = Date.now(), maxMinutes = 2) {
+  const time = Date.parse(timestamp);
+  return Number.isFinite(time) && time <= now + 5 * 60_000 && now - time <= maxMinutes * 60_000;
+}
 export function marketTimestamp(timestamp: string) {
   return `${new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",

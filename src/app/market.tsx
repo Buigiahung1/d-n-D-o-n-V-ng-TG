@@ -4,6 +4,7 @@ import {
   fetchExchangeRate,
   fetchSpotQuote,
   MARKET_REFRESH_MS,
+  sourceIsLive,
   sourceIsStale,
   type ExchangeRate,
   type MarketObservation,
@@ -18,15 +19,39 @@ interface MarketState {
   quoteError: string;
   fxError: string;
   quoteStale: boolean;
+  quoteLive: boolean;
   fxStale: boolean;
   refresh: () => void;
 }
 const MarketContext = createContext<MarketState>(null!);
 
+const OBS_STORAGE_KEY = "lbv-spot-observations-v1";
+
+function loadStoredObservations(): MarketObservation[] {
+  try {
+    const raw = localStorage.getItem(OBS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const cutoff = Date.now() - 24 * 3_600_000;
+    return parsed.filter(
+      (item): item is MarketObservation =>
+        item &&
+        typeof item.timestamp === "string" &&
+        typeof item.price === "number" &&
+        Number.isFinite(item.price) &&
+        item.price > 0 &&
+        Date.parse(item.timestamp) >= cutoff,
+    );
+  } catch {
+    return [];
+  }
+}
+
 export function MarketProvider({ children }: { children: ReactNode }) {
   const [quote, setQuote] = useState<SpotQuote | null>(null);
   const [fx, setFx] = useState<ExchangeRate | null>(null);
-  const [observations, setObservations] = useState<MarketObservation[]>([]);
+  const [observations, setObservations] = useState<MarketObservation[]>(loadStoredObservations);
   const [loading, setLoading] = useState(true);
   const [quoteError, setQuoteError] = useState("");
   const [fxError, setFxError] = useState("");
@@ -53,7 +78,15 @@ export function MarketProvider({ children }: { children: ReactNode }) {
               ? previous
               : next,
           );
-          setObservations((previous) => appendObservation(previous, next));
+          setObservations((previous) => {
+            const updated = appendObservation(previous, next);
+            try {
+              localStorage.setItem(OBS_STORAGE_KEY, JSON.stringify(updated));
+            } catch {
+              /* Ignore storage quota errors */
+            }
+            return updated;
+          });
           setQuoteError("");
         })
         .catch(() => {
@@ -118,6 +151,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         quoteError,
         fxError,
         quoteStale: !!quote && sourceIsStale(quote.updatedAt, now),
+        quoteLive: !!quote && !quoteError && sourceIsLive(quote.updatedAt, now),
         fxStale: !!fx && sourceIsStale(fx.updatedAt, now, 48),
         refresh: () => refreshRef.current?.(),
       }}
