@@ -492,7 +492,9 @@ def create_app(settings=None, inference=None):
     def predictions(request: Request):
         with transaction() as db:
             user = current(db, request)
-            return [p.payload for p in db.scalars(select(Prediction).where(Prediction.owner == user.id))]
+            items = [p.payload for p in db.scalars(select(Prediction).where(Prediction.owner == user.id))]
+            items.sort(key=lambda x: x.get("createdAt", ""), reverse=True)
+            return items
 
     @app.get("/api/predictions/{id}")
     def prediction_detail(id: str, request: Request):

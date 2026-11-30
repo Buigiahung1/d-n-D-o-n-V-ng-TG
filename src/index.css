@@ -848,8 +848,13 @@
   display: none;
 }
 /* Quotes and charts */
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
 .dashboard-page > .panel + .panel {
-  margin-top: 24px;
+  margin-top: 0;
 }
 .quote-board {
   padding: 24px 32px 0;
@@ -1256,6 +1261,7 @@ td.num {
 }
 .table-filters {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 0 24px 20px;
@@ -4119,7 +4125,7 @@ td.num {
 .overview-hero-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
 }
 
 .overview-hero-group > .panel,
@@ -4128,10 +4134,10 @@ td.num {
 }
 
 .session-kpi-strip {
-  padding: 16px 24px;
+  padding: 20px 24px;
   display: grid;
   grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
-  gap: 16px 24px;
+  gap: 20px 28px;
   align-items: center;
 }
 
@@ -4216,24 +4222,24 @@ td.num {
 }
 
 .period-perf-section {
-  padding: 14px 18px;
+  padding: 18px 20px;
 }
 
 .period-perf-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 .period-perf-card {
   min-width: 0;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: var(--radius);
   background: var(--soft);
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   transition:
     transform var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),

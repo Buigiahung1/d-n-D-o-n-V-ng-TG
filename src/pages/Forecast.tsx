@@ -481,15 +481,36 @@ export default function Forecast() {
 
 export function PredictionHistory() {
   const { state, user } = useStore();
+  const historyUid = useId().replace(/:/g, "");
   const [filter, setFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "settled" | "pending">("all");
+  const [horizonFilter, setHorizonFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState<"latest" | "earliest">("latest");
   const [query, setQuery] = useState("");
   const closeByDate = new Map(state.gold.map((r) => [r.date, r.close]));
-  const records = state.predictions.filter(
-    (p) =>
-      p.userId === user?.id &&
-      (filter === "all" || p.modelIds.includes(filter as ModelId)) &&
-      (!query || p.id.toLowerCase().includes(query.toLowerCase())),
+  const userRecords = state.predictions.filter((p) => p.userId === user?.id);
+  const availableHorizons = Array.from(new Set(userRecords.map((p) => p.horizon))).sort(
+    (a, b) => a - b,
   );
+  const hasActiveFilters =
+    filter !== "all" || statusFilter !== "all" || horizonFilter !== "all" || query.trim() !== "";
+  const records = [...userRecords]
+    .filter((p) => {
+      const targetPt = p.points.at(-1);
+      const tDate = p.targetDate || targetPt?.date;
+      const canCompare = p.anchorKind === "close" || !p.instrument;
+      const hasActual = Boolean(tDate && canCompare && closeByDate.has(tDate));
+      return (
+        (filter === "all" || p.modelIds.includes(filter as ModelId)) &&
+        (horizonFilter === "all" || String(p.horizon) === horizonFilter) &&
+        (statusFilter === "all" || (statusFilter === "settled" ? hasActual : !hasActual)) &&
+        (!query.trim() || p.id.toLowerCase().includes(query.trim().toLowerCase()))
+      );
+    })
+    .sort((a, b) => {
+      const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      return sortOrder === "latest" ? -diff : diff;
+    });
   return (
     <>
       <PageTitle
@@ -506,8 +527,39 @@ export function PredictionHistory() {
       <section className="panel">
         <PanelTitle
           title="Các lượt dự báo"
-          description={`${records.length} lượt dự báo của ${user?.name}`}
-        />
+          description={
+            hasActiveFilters
+              ? `Hiển thị ${records.length} / ${userRecords.length} lượt dự báo của ${user?.name}`
+              : `${records.length} lượt dự báo của ${user?.name}`
+          }
+        >
+          {userRecords.length > 1 && (
+            <div className="segmented" role="group" aria-label="Sắp xếp lịch sử dự báo">
+              <button
+                type="button"
+                aria-pressed={sortOrder === "latest"}
+                className={sortOrder === "latest" ? "selected" : ""}
+                onClick={() => setSortOrder("latest")}
+              >
+                {sortOrder === "latest" && (
+                  <SegmentedThumb layoutId={`history-sort-${historyUid}`} />
+                )}
+                Mới nhất
+              </button>
+              <button
+                type="button"
+                aria-pressed={sortOrder === "earliest"}
+                className={sortOrder === "earliest" ? "selected" : ""}
+                onClick={() => setSortOrder("earliest")}
+              >
+                {sortOrder === "earliest" && (
+                  <SegmentedThumb layoutId={`history-sort-${historyUid}`} />
+                )}
+                Cũ nhất
+              </button>
+            </div>
+          )}
+        </PanelTitle>
         <div className="table-filters">
           <input
             placeholder="Tìm theo mã dự báo…"
@@ -525,6 +577,41 @@ export function PredictionHistory() {
               <option key={m.id}>{m.id}</option>
             ))}
           </select>
+          <select
+            value={horizonFilter}
+            onChange={(e) => setHorizonFilter(e.target.value)}
+            aria-label="Lọc số phiên"
+          >
+            <option value="all">Tất cả số phiên</option>
+            {availableHorizons.map((h) => (
+              <option key={h} value={String(h)}>
+                {h} phiên
+              </option>
+            ))}
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as "all" | "settled" | "pending")}
+            aria-label="Lọc trạng thái đối chiếu"
+          >
+            <option value="all">Tất cả trạng thái</option>
+            <option value="settled">Đã có Close</option>
+            <option value="pending">Chưa có Close</option>
+          </select>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="button button-ghost"
+              onClick={() => {
+                setFilter("all");
+                setHorizonFilter("all");
+                setStatusFilter("all");
+                setQuery("");
+              }}
+            >
+              Xóa bộ lọc
+            </button>
+          )}
         </div>
         {records.length ? (
           <div className="table-scroll">
