@@ -235,7 +235,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const s = stateRef.current;
       const current = s.accounts.find((a) => a.id === s.currentId);
       const issuedAt = new Date();
-      const cost = forecastCost(current?.role || "guest", modelIds.length);
+      const cost = forecastCost(current?.role || "guest", modelIds);
       const today = vietnamDate(issuedAt);
       const admin = current?.role === "admin";
       if (

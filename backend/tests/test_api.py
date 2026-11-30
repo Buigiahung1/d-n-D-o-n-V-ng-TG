@@ -145,6 +145,10 @@ def test_idempotency_binding_and_cost(setup):
     assert a.get("/api/auth/me").json()["balance"] == 0
     assert forecast(a, "insufficient-test").status_code == 402
     assert len(a.get("/api/predictions").json()) == 2
+    fund(app, user["id"], 14)
+    assert forecast(a, "ensemble-single-test", ids=["Ensemble"]).json()["cost"] == 5
+    assert forecast(a, "ensemble-combo-test", ids=["LightGBM", "GRU", "Ensemble"]).json()["cost"] == 9
+    assert a.get("/api/auth/me").json()["balance"] == 0
 
 
 @pytest.mark.parametrize("same_key", [True, False])

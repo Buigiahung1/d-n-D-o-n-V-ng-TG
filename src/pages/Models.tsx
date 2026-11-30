@@ -16,6 +16,7 @@ import { usePrefersReducedMotion } from "../hooks/useMotionReady";
 import { SegmentedThumb } from "../components/MotionPrimitives";
 import { Badge, Empty, Notice, PageTitle, PanelTitle, Skeleton } from "../components/ui";
 import { API_BASE_URL, dateLabel, number, USE_MOCKS } from "../services/config";
+import { modelTokenCost } from "../services/forecast";
 import { api, friendlyError } from "../services/api";
 import { DatasetPanel } from "../components/DatasetPanel";
 import { ModelIntroSection } from "../components/ModelIntroSection";
@@ -844,7 +845,7 @@ export default function Models() {
                       {m.active ? "Khả dụng" : "Tạm ngưng"}
                     </Badge>
                   </td>
-                  <td className="num">{role === "admin" ? "0 token" : "2 token"}</td>
+                  <td className="num">{role === "admin" ? "0 token" : `${modelTokenCost(m.id)} token`}</td>
                   <td>
                     <Link className="text-link" to={`/du-doan?model=${m.id}`}>
                       Chọn

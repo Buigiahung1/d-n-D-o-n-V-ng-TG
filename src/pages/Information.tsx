@@ -137,8 +137,9 @@ export default function Guide() {
               Nam. Thất bại không mất lượt. Không có ví hoặc lịch sử cá nhân.
             </p>
             <p>
-              <b>Thành viên:</b> tài khoản mới có 0 token. Chạy 1 mô hình tốn 2 token; chạy đúng 3
-              mô hình khác nhau tốn 6 token. Số phiên tối đa 7 tùy khả năng mô hình, không làm đổi
+              <b>Thành viên:</b> tài khoản mới có 0 token. Chạy 1 mô hình đơn lẻ (LightGBM, LSTM,
+              GRU) tốn 2 token, riêng Ensemble tốn 5 token; chạy 3 mô hình khác nhau tốn tổng phí
+              của 3 mô hình (6 hoặc 9 token). Số phiên tối đa 7 tùy khả năng mô hình, không làm đổi
               mức phí của một lượt.
             </p>
             <Notice>

@@ -30,6 +30,7 @@ from backend.settings import Settings
 HASHER = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=2)
 DUMMY_HASH = HASHER.hash(secrets.token_urlsafe(32))
 MODELS = ("LightGBM", "LSTM", "GRU", "Ensemble")
+MODEL_TOKEN_COST = {"LightGBM": 2, "LSTM": 2, "GRU": 2, "Ensemble": 5}
 GOLD_SPOT_URL = "https://api.gold-api.com/price/XAU"
 _spot_cache = {"value": None, "expires": 0.0}
 SAFE = {400: "INVALID_REQUEST", 401: "AUTH_REQUIRED", 402: "INSUFFICIENT_TOKENS",
@@ -446,7 +447,7 @@ def create_app(settings=None, inference=None):
                 raise HTTPException(422)
             if role == "guest" and (ids != ["LightGBM"] or data.horizon != 1 or data.requested_horizon != "sessions"):
                 raise HTTPException(403)
-            cost = len(ids) * 2 if role == "user" else 0
+            cost = sum(MODEL_TOKEN_COST[m] for m in ids) if role == "user" else 0
         # Expensive inference runs outside the DB transaction. No charge on failure.
         result = runner.prepare(data.model_dump())
         with transaction(True) as db:

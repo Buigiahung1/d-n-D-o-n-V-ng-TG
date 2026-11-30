@@ -81,7 +81,7 @@ export function AccountForecastStats() {
               <strong>{number(stats.totalTokensSpent)} token</strong>
               <small>
                 Số dư hiện tại: <b>{number(user.balance)} token</b>{" "}
-                {role === "admin" ? "(Admin miễn phí)" : "(2 token / mô hình)"}
+                {role === "admin" ? "(Admin miễn phí)" : "(2 token / mô hình · Ensemble 5 token)"}
               </small>
             </div>
 

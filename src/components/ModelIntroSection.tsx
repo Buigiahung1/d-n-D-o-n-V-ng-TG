@@ -15,6 +15,7 @@ import {
 import { MODEL_COLORS } from "../mocks/data";
 import { evaluationStats } from "../mocks/evaluation-runs";
 import { number } from "../services/config";
+import { modelTokenCost } from "../services/forecast";
 import type { EvaluationRun, GoldModel, ModelId, Role } from "../services/types";
 import { Badge } from "./ui";
 
@@ -78,7 +79,7 @@ const MODEL_SPECS: ModelSpec[] = [
     inputSpec: "Dự báo đồng thời của LightGBM + LSTM + GRU",
     archSpec: "Lưới trọng số dương bước 0.1 tối ưu RMSE Validation",
     strength: "Giảm phương sai dự báo, hạn chế rủi ro lệch hướng của một kiến trúc đơn.",
-    accessNote: "Thành viên: 2 token / lượt · Admin: miễn phí",
+    accessNote: "Thành viên: 5 token / lượt · Admin: miễn phí",
     icon: GitMerge,
   },
 ];
@@ -230,7 +231,7 @@ export function ModelIntroSection({
                   ) : (
                     <span>
                       Chi phí lượt chạy:{" "}
-                      <b>{role === "admin" ? "0 token (Admin)" : "2 token / mô hình"}</b>
+                      <b>{role === "admin" ? "0 token (Admin)" : `${modelTokenCost(spec.id)} token / lượt`}</b>
                     </span>
                   )}
                   <small className={spec.highlightGuest ? "model-guest-pill" : ""}>

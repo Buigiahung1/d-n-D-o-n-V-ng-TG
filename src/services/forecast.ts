@@ -1,4 +1,4 @@
-import type { ForecastHorizon, GoldModel, Instrument, Role } from "./types";
+import type { ForecastHorizon, GoldModel, Instrument, ModelId, Role } from "./types";
 
 export const HORIZONS: { id: ForecastHorizon; label: string }[] = [
   { id: "week", label: "1 tuần" },
@@ -60,8 +60,21 @@ export function forecastPlan(horizon: ForecastHorizon, sessions: number, now = n
   }
   return { runDate, calendarTargetDate, targetDate, steps: dates.length, dates };
 }
-export function forecastCost(role: Role, count: number) {
-  return role === "user" ? count * 2 : 0;
+export const MODEL_TOKEN_COST: Record<ModelId, number> = {
+  LightGBM: 2,
+  LSTM: 2,
+  GRU: 2,
+  Ensemble: 5,
+};
+export function modelTokenCost(modelId: ModelId) {
+  return MODEL_TOKEN_COST[modelId] ?? 2;
+}
+export function forecastCost(role: Role, selection: number | ModelId[]) {
+  if (role !== "user") return 0;
+  if (Array.isArray(selection)) {
+    return selection.reduce((total, id) => total + modelTokenCost(id), 0);
+  }
+  return selection * 2;
 }
 export function modelSupports(
   model: GoldModel,

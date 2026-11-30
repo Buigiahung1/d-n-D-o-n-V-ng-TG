@@ -12,6 +12,7 @@ import {
   forecastPlan,
   HORIZONS,
   modelSupports,
+  modelTokenCost,
   vietnamDate,
 } from "../services/forecast";
 import { marketTimestamp, sourceIsStale } from "../services/market";
@@ -76,7 +77,7 @@ export default function Forecast() {
   const eligible = state.models.filter(
     (m) => !modelSupports(m, instrument, plan.steps, effectiveHorizon, USE_MOCKS),
   );
-  const cost = forecastCost(role, ids.length);
+  const cost = forecastCost(role, ids);
   const insufficient = role === "user" && !!user && user.balance < cost;
   const lastComex = [...state.gold].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
   const research = !USE_MOCKS && state.models.some((m) => m.research);
@@ -334,7 +335,7 @@ export default function Forecast() {
                   onClick={() => chooseCount(1)}
                 >
                   {count === 1 && <SegmentedThumb layoutId={`forecast-count-${forecastUid}`} />}
-                  1 mô hình · 2 token
+                  1 mô hình · {count === 1 ? cost : 2} token
                 </button>
                 <button
                   aria-pressed={count === 3}
@@ -342,7 +343,7 @@ export default function Forecast() {
                   onClick={() => chooseCount(3)}
                 >
                   {count === 3 && <SegmentedThumb layoutId={`forecast-count-${forecastUid}`} />}
-                  3 mô hình · 6 token
+                  3 mô hình · {count === 3 ? cost : 6} token
                 </button>
               </div>
             )}
@@ -366,7 +367,11 @@ export default function Forecast() {
                     />
                     <span>
                       <b>{model.id}</b>
-                      {reason && <small>{reason}</small>}
+                      {reason ? (
+                        <small>{reason}</small>
+                      ) : user && !admin ? (
+                        <small>{modelTokenCost(model.id)} token</small>
+                      ) : null}
                     </span>
                     {reason && <LockKeyhole size={14} />}
                   </label>

@@ -45,11 +45,16 @@ test("month-end, leap-day and Vietnam midnight rollover do not use a fixed appli
   assert.equal(vietnamDate(new Date("2026-11-28T16:59:59Z")), "2026-11-28");
   assert.equal(vietnamDate(new Date("2026-11-28T17:00:01Z")), "2026-11-29");
 });
-test("Admin has zero cost; user single/three model costs remain unchanged", () => {
+test("Admin has zero cost; user single/three model costs reflect Ensemble=5", () => {
   for (const n of [1, 2, 3, 4]) assert.equal(forecastCost("admin", n), 0);
+  assert.equal(forecastCost("admin", ["Ensemble"]), 0);
   assert.equal(forecastCost("user", 1), 2);
   assert.equal(forecastCost("user", 3), 6);
+  assert.equal(forecastCost("user", ["LightGBM"]), 2);
+  assert.equal(forecastCost("user", ["Ensemble"]), 5);
+  assert.equal(forecastCost("user", ["LightGBM", "LSTM", "Ensemble"]), 9);
   assert.equal(forecastCost("guest", 1), 0);
+  assert.equal(forecastCost("guest", ["Ensemble"]), 0);
 });
 test("Admin with zero balance can complete repeated four-model runs without debit ledger entries", () => {
   let state = initialState();
