@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ArrowRight, ChartNoAxesCombined, ChevronRight, LockKeyhole } from "lucide-react";
 import { useStore } from "../app/store";
 import { useMarket } from "../app/market";
 import { Badge, Empty, Notice, PageTitle, PanelTitle, Skeleton, Spinner, TextLink } from "../components/ui";
+import { SegmentedThumb } from "../components/MotionPrimitives";
 import { PredictionResult } from "../components/PredictionResult";
 import { dateLabel, number, USE_MOCKS } from "../services/config";
 import {
@@ -41,6 +42,7 @@ function readDraft() {
 export default function Forecast() {
   const { state, user, role, predict } = useStore();
   const { quote, fx, quoteError, quoteStale, fxError, fxStale } = useMarket();
+  const forecastUid = useId().replace(/:/g, "");
   const [search] = useSearchParams();
   const [instrument, setInstrument] = useState<Instrument>(
     () => readDraft()?.instrument || "XAU/USD",
@@ -271,6 +273,9 @@ export default function Forecast() {
                           : undefined
                     }
                   >
+                    {effectiveHorizon === item.id && (
+                      <SegmentedThumb layoutId={`forecast-horizon-${forecastUid}`} />
+                    )}
                     {item.label}
                   </button>
                 );
@@ -328,6 +333,7 @@ export default function Forecast() {
                   className={count === 1 ? "selected" : ""}
                   onClick={() => chooseCount(1)}
                 >
+                  {count === 1 && <SegmentedThumb layoutId={`forecast-count-${forecastUid}`} />}
                   1 mô hình · 2 token
                 </button>
                 <button
@@ -335,6 +341,7 @@ export default function Forecast() {
                   className={count === 3 ? "selected" : ""}
                   onClick={() => chooseCount(3)}
                 >
+                  {count === 3 && <SegmentedThumb layoutId={`forecast-count-${forecastUid}`} />}
                   3 mô hình · 6 token
                 </button>
               </div>

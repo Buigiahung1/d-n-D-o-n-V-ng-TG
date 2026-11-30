@@ -9,6 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import { useId } from "react";
+import { usePrefersReducedMotion } from "../hooks/useMotionReady";
 import { dateLabel, number, toVnd } from "../services/config";
 import { MODEL_COLORS } from "../mocks/data";
 import type { GoldRecord, ModelId, Prediction } from "../services/types";
@@ -28,6 +29,7 @@ export function GoldChart({
   compact?: boolean;
 }) {
   const gradientId = useId().replace(/:/g, "");
+  const reducedMotion = usePrefersReducedMotion();
   if (!records.length)
     return (
       <Empty
@@ -116,7 +118,9 @@ export function GoldChart({
             strokeWidth={2.3}
             fill={`url(#${gradientId})`}
             connectNulls={false}
-            isAnimationActive={false}
+            isAnimationActive={!reducedMotion}
+            animationDuration={420}
+            animationEasing="ease-out"
           />
           {prediction?.modelIds
             .filter((id) => !visible || visible.includes(id))
@@ -130,7 +134,9 @@ export function GoldChart({
                 strokeDasharray="6 4"
                 dot={{ r: 3, fill: "var(--surface)" }}
                 connectNulls={false}
-                isAnimationActive={false}
+                isAnimationActive={!reducedMotion}
+                animationDuration={420}
+                animationEasing="ease-out"
               />
             ))}
         </ComposedChart>

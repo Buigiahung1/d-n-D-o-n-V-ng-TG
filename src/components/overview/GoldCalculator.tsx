@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Calculator } from "lucide-react";
+import { useAnimatedValue } from "../../hooks/useMotionReady";
 import { useMarket } from "../../app/market";
 import { useStore } from "../../app/store";
 import { FX_RATE, number } from "../../services/config";
@@ -32,6 +33,8 @@ export function GoldCalculator() {
   const trimmed = amountInput.trim();
   const parsedAmount = trimmed === "" ? NaN : Number(trimmed.replace(",", "."));
   const result = spotUsd > 0 ? convertGold(parsedAmount, unit, spotUsd, usdVnd) : null;
+  const animatedVndTotal = useAnimatedValue(result?.vndTotal ?? null, 300);
+  const animatedUsdTotal = useAnimatedValue(result?.usdTotal ?? null, 300);
 
   return (
     <section className="panel overview-calc-panel" aria-label="Máy tính quy đổi giá trị vàng">
@@ -101,18 +104,18 @@ export function GoldCalculator() {
           <div className="calc-result-main">
             <span>Giá trị quy đổi (VND)</span>
             <strong>
-              {result ? `${number(result.vndTotal, 0)} ₫` : "—"}
+              {animatedVndTotal != null ? `${number(animatedVndTotal, 0)} ₫` : "—"}
             </strong>
             <small>
-              {result
-                ? `≈ ${number(result.vndTotal / 1_000_000, 2)} triệu VND`
+              {animatedVndTotal != null
+                ? `≈ ${number(animatedVndTotal / 1_000_000, 2)} triệu VND`
                 : "Nhập số lượng hợp lệ"}
             </small>
           </div>
           <div className="calc-result-sub">
             <div>
               <span>Giá trị quốc tế (USD)</span>
-              <b>{result ? `${number(result.usdTotal, 2)} USD` : "—"}</b>
+              <b>{animatedUsdTotal != null ? `${number(animatedUsdTotal, 2)} USD` : "—"}</b>
             </div>
             <div>
               <span>Tương đương khối lượng</span>

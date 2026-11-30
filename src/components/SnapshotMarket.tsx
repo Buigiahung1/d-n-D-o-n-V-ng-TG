@@ -15,9 +15,11 @@ import {
 } from "recharts";
 import { useMarket } from "../app/market";
 import { useStore } from "../app/store";
+import { usePrefersReducedMotion } from "../hooks/useMotionReady";
 import { dateLabel, number } from "../services/config";
 import type { GoldRecord } from "../services/types";
 import { Skeleton, TrendBadge } from "./ui";
+import { SegmentedThumb } from "./MotionPrimitives";
 
 type CandleDatum = GoldRecord & {
   candleRange: [number, number];
@@ -133,6 +135,7 @@ function buildHalfHourTimeline(
 export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolean }) {
   const { state, refreshGold } = useStore();
   const { quote, observations, loading: marketLoading, refresh: refreshMarket } = useMarket();
+  const reducedMotion = usePrefersReducedMotion();
   const [chartType, setChartType] = useState<"candle" | "line">("candle");
   const [range, setRange] = useState<RangeId>("3M");
   const [showMa20, setShowMa20] = useState(true);
@@ -342,7 +345,9 @@ export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolea
                   baseValue="dataMin"
                   stroke="none"
                   fill={`url(#${intradayGradId})`}
-                  isAnimationActive={false}
+                  isAnimationActive={!reducedMotion}
+                  animationDuration={420}
+                  animationEasing="ease-out"
                 />
                 <Line
                   type="monotone"
@@ -390,7 +395,9 @@ export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolea
                     stroke: "var(--surface)",
                     strokeWidth: 2,
                   }}
-                  isAnimationActive={false}
+                  isAnimationActive={!reducedMotion}
+                  animationDuration={420}
+                  animationEasing="ease-out"
                 />
               </ComposedChart>
             </ResponsiveContainer>
@@ -429,6 +436,7 @@ export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolea
                 className={chartType === "candle" ? "selected" : ""}
                 onClick={() => setChartType("candle")}
               >
+                {chartType === "candle" && <SegmentedThumb layoutId={`chart-mode-${rawUid}`} />}
                 Nến (OHLC)
               </button>
               <button
@@ -437,6 +445,7 @@ export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolea
                 className={chartType === "line" ? "selected" : ""}
                 onClick={() => setChartType("line")}
               >
+                {chartType === "line" && <SegmentedThumb layoutId={`chart-mode-${rawUid}`} />}
                 Đường (Close)
               </button>
             </div>
@@ -449,6 +458,7 @@ export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolea
                   className={range === item.id ? "selected" : ""}
                   onClick={() => setRange(item.id)}
                 >
+                  {range === item.id && <SegmentedThumb layoutId={`chart-range-${rawUid}`} />}
                   {item.label}
                 </button>
               ))}
@@ -582,7 +592,9 @@ export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolea
                     baseValue="dataMin"
                     stroke="none"
                     fill={`url(#${closeGradId})`}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={420}
+                    animationEasing="ease-out"
                   />
                   <Line
                     type="monotone"
@@ -607,7 +619,9 @@ export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolea
                       stroke: "var(--surface)",
                       strokeWidth: 2,
                     }}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={420}
+                    animationEasing="ease-out"
                   />
                   {maxRow.date !== minRow.date && (
                     <>
@@ -650,7 +664,9 @@ export function SnapshotMarket({ showIntraday = false }: { showIntraday?: boolea
                   strokeDasharray="5 3"
                   dot={false}
                   connectNulls={false}
-                  isAnimationActive={false}
+                  isAnimationActive={!reducedMotion}
+                  animationDuration={420}
+                  animationEasing="ease-out"
                 />
               )}
             </ComposedChart>

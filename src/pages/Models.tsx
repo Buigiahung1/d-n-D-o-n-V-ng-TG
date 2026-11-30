@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, ChevronDown, RefreshCw } from "lucide-react";
 import {
@@ -12,6 +12,8 @@ import {
   YAxis,
 } from "recharts";
 import { useStore } from "../app/store";
+import { usePrefersReducedMotion } from "../hooks/useMotionReady";
+import { SegmentedThumb } from "../components/MotionPrimitives";
 import { Badge, Empty, Notice, PageTitle, PanelTitle, Skeleton } from "../components/ui";
 import { API_BASE_URL, dateLabel, number, USE_MOCKS } from "../services/config";
 import { api, friendlyError } from "../services/api";
@@ -23,6 +25,8 @@ import type { EvaluationRun, Instrument, ModelId } from "../services/types";
 
 export default function Models() {
   const { state, role } = useStore();
+  const reducedMotion = usePrefersReducedMotion();
+  const modelsUid = useId().replace(/:/g, "");
   const [instrument, setInstrument] = useState<Instrument>("XAU/USD");
   const [horizon, setHorizon] = useState("1 phiên");
   const [runId, setRunId] = useState("");
@@ -318,7 +322,7 @@ export default function Models() {
                           ? metrics.rmse - naiveStats.rmse
                           : null;
                       return (
-                        <tr key={id}>
+                        <tr key={id} className={isBest ? "is-best-row" : undefined}>
                           <td>
                             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                               <i
@@ -406,6 +410,7 @@ export default function Models() {
                     className={evalView === "price" ? "selected" : ""}
                     onClick={() => setEvalView("price")}
                   >
+                    {evalView === "price" && <SegmentedThumb layoutId={`eval-view-${modelsUid}`} />}
                     Mức giá
                   </button>
                   <button
@@ -414,6 +419,7 @@ export default function Models() {
                     className={evalView === "error" ? "selected" : ""}
                     onClick={() => setEvalView("error")}
                   >
+                    {evalView === "error" && <SegmentedThumb layoutId={`eval-view-${modelsUid}`} />}
                     Sai số (USD)
                   </button>
                 </div>
@@ -433,6 +439,7 @@ export default function Models() {
                       className={evalRange === key ? "selected" : ""}
                       onClick={() => setEvalRange(key)}
                     >
+                      {evalRange === key && <SegmentedThumb layoutId={`eval-range-${modelsUid}`} />}
                       {label}
                     </button>
                   ))}
@@ -573,7 +580,9 @@ export default function Models() {
                         stroke="var(--text)"
                         strokeWidth={1.9}
                         dot={chartData.length <= 30 ? { r: 2.5 } : false}
-                        isAnimationActive={false}
+                        isAnimationActive={!reducedMotion}
+                        animationDuration={420}
+                        animationEasing="ease-out"
                       />
                     ) : (
                       <ReferenceLine
@@ -592,7 +601,9 @@ export default function Models() {
                         strokeDasharray="3 3"
                         dot={false}
                         connectNulls={false}
-                        isAnimationActive={false}
+                        isAnimationActive={!reducedMotion}
+                        animationDuration={420}
+                        animationEasing="ease-out"
                       />
                     )}
                     {ids
@@ -607,7 +618,9 @@ export default function Models() {
                           strokeDasharray={evalView === "price" ? "6 4" : undefined}
                           dot={chartData.length <= 30 ? { r: 2.5 } : false}
                           connectNulls={false}
-                          isAnimationActive={false}
+                          isAnimationActive={!reducedMotion}
+                          animationDuration={420}
+                          animationEasing="ease-out"
                         />
                       ))}
                   </ComposedChart>
@@ -773,7 +786,9 @@ export default function Models() {
                     strokeWidth={2}
                     strokeDasharray="4 4"
                     dot={{ r: 3.5 }}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={420}
+                    animationEasing="ease-out"
                   />
                 )}
                 {horizonModelIds.map((id) => (
@@ -784,7 +799,9 @@ export default function Models() {
                     stroke={MODEL_COLORS[id]}
                     strokeWidth={2}
                     dot={{ r: 3.5 }}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={420}
+                    animationEasing="ease-out"
                   />
                 ))}
               </ComposedChart>

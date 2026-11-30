@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import {
@@ -31,7 +32,10 @@ import type { Role } from "../services/types";
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link to="/" className="wordmark" aria-label="La Bàn Vàng – Trang chủ">
-      {compact ? "La Bàn" : "La Bàn Vàng"}
+      <span className="brand-emblem" aria-hidden="true">
+        ◆
+      </span>
+      <span>{compact ? "La Bàn" : "La Bàn Vàng"}</span>
     </Link>
   );
 }
@@ -93,13 +97,19 @@ export default function Layout() {
         : "Chi tiết dự báo");
   return (
     <div className="app-shell">
-      {mobile && (
-        <button
-          className="sidebar-backdrop"
-          aria-label="Đóng điều hướng"
-          onClick={() => setMobile(false)}
-        />
-      )}
+      <AnimatePresence>
+        {mobile && (
+          <motion.button
+            className="sidebar-backdrop"
+            aria-label="Đóng điều hướng"
+            onClick={() => setMobile(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+          />
+        )}
+      </AnimatePresence>
       <aside className={`sidebar ${mobile ? "sidebar-open" : ""}`}>
         <div className="sidebar-brand">
           <Logo />
@@ -121,8 +131,20 @@ export default function Layout() {
               onClick={() => setMobile(false)}
               className={({ isActive }) => `nav-item ${isActive ? "nav-active" : ""}`}
             >
-              <Icon size={18} strokeWidth={1.7} />
-              <span>{label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      className="nav-active-pill"
+                      aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <Icon size={18} strokeWidth={1.7} />
+                  <span>{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -134,18 +156,42 @@ export default function Layout() {
             onClick={() => setMobile(false)}
             className={({ isActive }) => `nav-item ${isActive ? "nav-active" : ""}`}
           >
-            <History size={18} strokeWidth={1.7} />
-            <span>Lịch sử dự báo</span>
-            {!user && <span className="nav-lock">—</span>}
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <motion.span
+                    layoutId="sidebar-active-pill"
+                    className="nav-active-pill"
+                    aria-hidden="true"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <History size={18} strokeWidth={1.7} />
+                <span>Lịch sử dự báo</span>
+                {!user && <span className="nav-lock">—</span>}
+              </>
+            )}
           </NavLink>
           <NavLink
             to="/token"
             onClick={() => setMobile(false)}
             className={({ isActive }) => `nav-item ${isActive ? "nav-active" : ""}`}
           >
-            <Wallet size={18} strokeWidth={1.7} />
-            <span>Ví token</span>
-            {user && <span className="nav-badge">{user.balance}</span>}
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <motion.span
+                    layoutId="sidebar-active-pill"
+                    className="nav-active-pill"
+                    aria-hidden="true"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <Wallet size={18} strokeWidth={1.7} />
+                <span>Ví token</span>
+                {user && <span className="nav-badge">{user.balance}</span>}
+              </>
+            )}
           </NavLink>
           {role === "admin" && (
             <NavLink
@@ -153,21 +199,65 @@ export default function Layout() {
               onClick={() => setMobile(false)}
               className={({ isActive }) => `nav-item ${isActive ? "nav-active" : ""}`}
             >
-              <ShieldCheck size={18} />
-              <span>Quản trị</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      className="nav-active-pill"
+                      aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <ShieldCheck size={18} />
+                  <span>Quản trị</span>
+                </>
+              )}
             </NavLink>
           )}
         </nav>
         <div className="sidebar-bottom">
           <nav className="main-nav secondary-nav" aria-label="Tài liệu và giới thiệu">
-            <NavLink to="/huong-dan" onClick={() => setMobile(false)} className="nav-item">
-              <BookOpen size={18} strokeWidth={1.7} />
-              <span>Hướng dẫn sử dụng</span>
-              <ArrowUpRight size={14} />
+            <NavLink
+              to="/huong-dan"
+              onClick={() => setMobile(false)}
+              className={({ isActive }) => `nav-item ${isActive ? "nav-active" : ""}`}
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      className="nav-active-pill"
+                      aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <BookOpen size={18} strokeWidth={1.7} />
+                  <span>Hướng dẫn sử dụng</span>
+                  <ArrowUpRight size={14} />
+                </>
+              )}
             </NavLink>
-            <NavLink to="/gioi-thieu" onClick={() => setMobile(false)} className="nav-item">
-              <Info size={18} strokeWidth={1.7} />
-              <span>Về La Bàn Vàng</span>
+            <NavLink
+              to="/gioi-thieu"
+              onClick={() => setMobile(false)}
+              className={({ isActive }) => `nav-item ${isActive ? "nav-active" : ""}`}
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      className="nav-active-pill"
+                      aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <Info size={18} strokeWidth={1.7} />
+                  <span>Về La Bàn Vàng</span>
+                </>
+              )}
             </NavLink>
           </nav>
           {USE_MOCKS && (
@@ -229,7 +319,18 @@ export default function Layout() {
               title={`Giao diện ${theme === "light" ? "tối" : "sáng"}`}
               onClick={setTheme}
             >
-              {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  style={{ display: "inline-flex" }}
+                  initial={{ rotate: -25, opacity: 0, scale: 0.85 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: 25, opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+                </motion.span>
+              </AnimatePresence>
             </button>
             <div className="notification-wrap">
               <button
@@ -241,19 +342,27 @@ export default function Layout() {
                 <Bell size={18} />
                 <i />
               </button>
-              {notice && (
-                <div className="dropdown notification-dropdown">
-                  <strong>Thông báo</strong>
-                  <p>
-                    {USE_MOCKS
-                      ? "Bạn đang xem dữ liệu minh họa. Không có thông báo thị trường trực tiếp."
-                      : "Chưa có thông báo mới."}
-                  </p>
-                  <Link to="/huong-dan" onClick={() => setNotice(false)}>
-                    Tìm hiểu cách sử dụng <ArrowUpRight size={14} />
-                  </Link>
-                </div>
-              )}
+              <AnimatePresence>
+                {notice && (
+                  <motion.div
+                    className="dropdown notification-dropdown"
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <strong>Thông báo</strong>
+                    <p>
+                      {USE_MOCKS
+                        ? "Bạn đang xem dữ liệu minh họa. Không có thông báo thị trường trực tiếp."
+                        : "Chưa có thông báo mới."}
+                    </p>
+                    <Link to="/huong-dan" onClick={() => setNotice(false)}>
+                      Tìm hiểu cách sử dụng <ArrowUpRight size={14} />
+                    </Link>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
             <span className="header-rule" />
             {user ? (
@@ -288,32 +397,40 @@ export default function Layout() {
                       .slice(-2)
                       .join("")}
                   </button>
-                  {userMenu && (
-                    <div className="dropdown user-dropdown">
-                      <strong>{user.name}</strong>
-                      <small>{user.email}</small>
-                      <Link to="/tai-khoan" onClick={() => setUserMenu(false)}>
-                        <Settings2 size={15} /> Hồ sơ cá nhân
-                      </Link>
-                      <Link to="/lich-su-du-doan" onClick={() => setUserMenu(false)}>
-                        <History size={15} /> Lịch sử dự báo
-                      </Link>
-                      {role === "admin" && (
-                        <Link to="/admin" onClick={() => setUserMenu(false)}>
-                          <ShieldCheck size={15} /> Quản trị
-                        </Link>
-                      )}
-                      <button
-                        onClick={() => {
-                          logout();
-                          setUserMenu(false);
-                        }}
+                  <AnimatePresence>
+                    {userMenu && (
+                      <motion.div
+                        className="dropdown user-dropdown"
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                       >
-                        <LogOut size={15} />
-                        Đăng xuất
-                      </button>
-                    </div>
-                  )}
+                        <strong>{user.name}</strong>
+                        <small>{user.email}</small>
+                        <Link to="/tai-khoan" onClick={() => setUserMenu(false)}>
+                          <Settings2 size={15} /> Hồ sơ cá nhân
+                        </Link>
+                        <Link to="/lich-su-du-doan" onClick={() => setUserMenu(false)}>
+                          <History size={15} /> Lịch sử dự báo
+                        </Link>
+                        {role === "admin" && (
+                          <Link to="/admin" onClick={() => setUserMenu(false)}>
+                            <ShieldCheck size={15} /> Quản trị
+                          </Link>
+                        )}
+                        <button
+                          onClick={() => {
+                            logout();
+                            setUserMenu(false);
+                          }}
+                        >
+                          <LogOut size={15} />
+                          Đăng xuất
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </>
             ) : (
@@ -329,14 +446,21 @@ export default function Layout() {
             )}
           </div>
         </header>
-        <main className="main-content" key={location.pathname}>
+        <main className="main-content">
           {error && (
             <div className="connection-error">
               <Info size={16} />
               {error}
             </div>
           )}
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
         <footer className="main-footer">
           <span>La Bàn Vàng</span>
@@ -346,17 +470,26 @@ export default function Layout() {
           </span>
         </footer>
       </div>
-      {notification && (
-        <div className="toast" role="status">
-          <span className="toast-check">
-            <Check size={16} />
-          </span>
-          {notification}
-          <button onClick={dismiss} aria-label="Đóng thông báo">
-            <X size={16} />
-          </button>
-        </div>
-      )}
+      <AnimatePresence>
+        {notification && (
+          <motion.div
+            className="toast"
+            role="status"
+            initial={{ opacity: 0, y: 14, x: "-50%" }}
+            animate={{ opacity: 1, y: 0, x: "-50%" }}
+            exit={{ opacity: 0, y: 10, x: "-50%" }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span className="toast-check">
+              <Check size={16} />
+            </span>
+            {notification}
+            <button onClick={dismiss} aria-label="Đóng thông báo">
+              <X size={16} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {resetConfirm && (
         <Modal title="Đặt lại trải nghiệm demo?" onClose={() => setResetConfirm(false)}>
           <p className="muted">

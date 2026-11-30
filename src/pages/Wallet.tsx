@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
@@ -87,7 +88,16 @@ export default function WalletPage() {
                     <span> token</span>
                   </strong>
                   <span>{money(value)}</span>
-                  {amount === value && <Check size={13} className="package-check" />}
+                  {amount === value && (
+                    <motion.span
+                      className="package-check"
+                      initial={{ scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ type: "spring", stiffness: 460, damping: 24 }}
+                    >
+                      <Check size={13} />
+                    </motion.span>
+                  )}
                 </button>
               ))}
             </div>

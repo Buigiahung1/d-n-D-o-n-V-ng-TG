@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { Link } from "react-router";
 import {
   ArrowDown,
@@ -155,7 +156,7 @@ export function ModelIntroSection({
       </div>
 
       <div className="model-intro-grid">
-        {MODEL_SPECS.map((spec) => {
+        {MODEL_SPECS.map((spec, idx) => {
           const catalogItem = modelMap.get(spec.id);
           const active = catalogItem ? catalogItem.active : true;
           const maxHorizon = catalogItem?.horizon || 7;
@@ -166,10 +167,15 @@ export function ModelIntroSection({
           const color = MODEL_COLORS[spec.id];
 
           return (
-            <article
+            <motion.article
               key={spec.id}
               className="panel model-intro-card"
               style={{ "--model-accent": color } as React.CSSProperties}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.32, delay: idx * 0.055, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -4 }}
             >
               <div className="model-intro-card-head">
                 <div className="model-intro-title-group">
@@ -243,7 +249,7 @@ export function ModelIntroSection({
                   </Link>
                 </div>
               </div>
-            </article>
+            </motion.article>
           );
         })}
       </div>

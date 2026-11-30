@@ -3,7 +3,7 @@ import { createBrowserRouter } from "react-router";
 import Layout from "../components/Layout";
 import Dashboard from "../pages/Dashboard";
 import { Protected } from "../pages/ProtectedRoute";
-import { Spinner } from "../components/ui";
+import { PageSkeleton } from "../components/MotionPrimitives";
 
 const GoldPrices = lazy(() => import("../pages/GoldPrices"));
 const Forecast = lazy(() => import("../pages/Forecast"));
@@ -32,18 +32,7 @@ const NotFound = lazy(() =>
 const Admin = lazy(() => import("../pages/Admin"));
 
 function PageLoader({ children }: { children: ReactNode }) {
-  return (
-    <Suspense
-      fallback={
-        <div className="empty">
-          <Spinner />
-          <p>Đang tải không gian làm việc…</p>
-        </div>
-      }
-    >
-      {children}
-    </Suspense>
-  );
+  return <Suspense fallback={<PageSkeleton />}>{children}</Suspense>;
 }
 
 export const router = createBrowserRouter([

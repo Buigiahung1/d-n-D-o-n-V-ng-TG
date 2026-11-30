@@ -24,9 +24,11 @@ import {
   type HistoricalGoldPoint,
 } from "../services/gold-history";
 import { Empty, Notice, Skeleton } from "./ui";
+import { SegmentedThumb } from "./MotionPrimitives";
 
 export function SpotGoldChart() {
   const { quote } = useMarket();
+  const spotUid = useId().replace(/:/g, "");
   const [history, setHistory] = useState<HistoricalGoldPoint[]>([]);
   const [months, setMonths] = useState(12);
   const [style, setStyle] = useState<"area" | "line">("area");
@@ -127,6 +129,7 @@ export function SpotGoldChart() {
               className={style === "area" ? "selected" : ""}
               onClick={() => setStyle("area")}
             >
+              {style === "area" && <SegmentedThumb layoutId={`spot-style-${spotUid}`} />}
               Vùng giá
             </button>
             <button
@@ -134,6 +137,7 @@ export function SpotGoldChart() {
               className={style === "line" ? "selected" : ""}
               onClick={() => setStyle("line")}
             >
+              {style === "line" && <SegmentedThumb layoutId={`spot-style-${spotUid}`} />}
               Đường giá
             </button>
           </div>

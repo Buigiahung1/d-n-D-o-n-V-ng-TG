@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { motion } from "motion/react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import {
   CartesianGrid,
@@ -12,6 +13,8 @@ import {
 } from "recharts";
 import { useMarket } from "../app/market";
 import { useStore } from "../app/store";
+import { usePrefersReducedMotion } from "../hooks/useMotionReady";
+import { SegmentedThumb } from "./MotionPrimitives";
 import { MODEL_COLORS } from "../mocks/data";
 import { dateLabel, FX_RATE, number, toVnd, USE_MOCKS } from "../services/config";
 import { extractRmseByStep, fetchCachedEvaluations } from "../services/evaluations";
@@ -28,6 +31,8 @@ export function PredictionResult({
 }) {
   const { state } = useStore();
   const { fx: liveFx, fxError, fxStale } = useMarket();
+  const reducedMotion = usePrefersReducedMotion();
+  const unitUid = useId().replace(/:/g, "");
   const [selected, setSelected] = useState<ModelId>(prediction.modelIds[0]);
   const [unit, setUnit] = useState<"usd" | "vnd">("usd");
   const [visible, setVisible] = useState<ModelId[]>(prediction.modelIds);
@@ -120,7 +125,14 @@ export function PredictionResult({
   const hasAnyRealized = prediction.points.some((p) => actualByDate.has(p.date));
 
   return (
-    <section className="panel prediction-result" aria-label="Kết quả dự báo">
+    <motion.section
+      key={prediction.id}
+      className="panel prediction-result"
+      aria-label="Kết quả dự báo"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="result-heading">
         <h2>Kết quả dự báo</h2>
         <Badge color="muted">
@@ -164,6 +176,7 @@ export function PredictionResult({
             className={unit === "usd" ? "selected" : ""}
             onClick={() => setUnit("usd")}
           >
+            {unit === "usd" && <SegmentedThumb layoutId={`pred-unit-${unitUid}`} />}
             USD/oz
           </button>
           <button
@@ -173,6 +186,7 @@ export function PredictionResult({
             title={!rate ? "Không có tỷ giá cho lượt dự báo này" : undefined}
             onClick={() => setUnit("vnd")}
           >
+            {unit === "vnd" && <SegmentedThumb layoutId={`pred-unit-${unitUid}`} />}
             VND/lượng
           </button>
         </div>
@@ -285,7 +299,9 @@ export function PredictionResult({
                   strokeWidth={2}
                   strokeDasharray="6 4"
                   dot={{ r: 3 }}
-                  isAnimationActive={false}
+                  isAnimationActive={!reducedMotion}
+                  animationDuration={420}
+                  animationEasing="ease-out"
                 />
               ),
             )}
@@ -419,6 +435,6 @@ export function PredictionResult({
           <TextLink to="/lich-su-du-doan">Xem lịch sử</TextLink>
         )}
       </div>
-    </section>
+    </motion.section>
   );
 }

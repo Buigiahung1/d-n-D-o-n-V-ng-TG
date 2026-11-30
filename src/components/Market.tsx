@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import { ArrowUpRight, ChevronDown, RefreshCw } from "lucide-react";
+import { useAnimatedValue, usePriceFlash } from "../hooks/useMotionReady";
 
 import { useMarket } from "../app/market";
 import { useStore } from "../app/store";
@@ -26,7 +27,13 @@ export function MarketStatus() {
   });
   return (
     <div className="market-status">
-      <Badge color={badgeColor}>{label}</Badge>
+      <Badge color={badgeColor}>
+        <span
+          className={`status-pulse-dot status-pulse-${badgeColor}${quoteLive ? " is-live" : ""}`}
+          aria-hidden="true"
+        />
+        {label}
+      </Badge>
       <button className="button button-outline button-small" onClick={handleRefresh} disabled={loading}>
         <RefreshCw size={15} className={loading ? "spin" : ""} />
         {loading ? "Đang cập nhật…" : "Làm mới"}
@@ -44,6 +51,8 @@ export function MarketSummary({
   const { state } = useStore();
   const { quote, fx, observations, loading, quoteError, fxError, quoteStale, fxStale } = useMarket();
   const converted = quote && fx ? convertSpot(quote.price, fx.usdVnd) : null;
+  const priceFlash = usePriceFlash(quote?.price);
+  const animatedVndPerLuong = useAnimatedValue(converted ? converted.vndPerLuong / 1_000_000 : null);
   const Heading = primary ? "h1" : "h2";
   const research = state.models.some((m) => m.research);
   const lastRow = research && state.gold.length >= 1 ? state.gold.at(-1) : undefined;
@@ -90,7 +99,7 @@ export function MarketSummary({
       </div>
       <div className="quote-prices">
         <div className="quote-primary">
-          <strong>
+          <strong className={priceFlash ? `price-flash-${priceFlash}` : undefined}>
             {quote ? (
               number(quote.price, 2)
             ) : loading ? (
@@ -123,8 +132,8 @@ export function MarketSummary({
           <span>Quy đổi tham khảo</span>
           <div>
             <strong>
-              {converted ? (
-                number(converted.vndPerLuong / 1_000_000, 2)
+              {animatedVndPerLuong != null ? (
+                number(animatedVndPerLuong, 2)
               ) : loading ? (
                 <Skeleton style={{ width: 130, height: 34, verticalAlign: "middle" }} />
               ) : (

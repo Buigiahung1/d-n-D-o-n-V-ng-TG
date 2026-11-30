@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { useStore } from "../app/store";
 import { MarketChart, MarketSummary } from "../components/Market";
 import { DataFreshness } from "../components/overview/DataFreshness";
+import { RevealSection } from "../components/MotionPrimitives";
 import { GoldCalculator } from "../components/overview/GoldCalculator";
 import { ModelHealthCard } from "../components/overview/ModelHealthCard";
 import { MonthlyHeatmap } from "../components/overview/MonthlyHeatmap";
@@ -33,20 +34,30 @@ export default function Dashboard() {
         <SessionKpiStrip />
       </div>
 
-      <PeriodPerformance />
+      <RevealSection delay={0.03}>
+        <PeriodPerformance />
+      </RevealSection>
 
-      <MarketChart />
+      <RevealSection delay={0.06}>
+        <MarketChart />
+      </RevealSection>
 
-      <div className="overview-insights-grid">
+      <RevealSection delay={0.08} className="overview-insights-grid">
         <TechnicalCard />
         <ModelHealthCard />
-      </div>
+      </RevealSection>
 
-      <MonthlyHeatmap />
+      <RevealSection delay={0.1}>
+        <MonthlyHeatmap />
+      </RevealSection>
 
-      <GoldCalculator />
+      <RevealSection delay={0.12}>
+        <GoldCalculator />
+      </RevealSection>
 
-      <DataFreshness />
+      <RevealSection delay={0.14}>
+        <DataFreshness />
+      </RevealSection>
 
       {showOnboarding && (
         <>
