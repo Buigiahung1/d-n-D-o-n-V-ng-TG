@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
   ArrowLeft,
@@ -20,6 +20,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useStore } from "../app/store";
+import { SegmentedThumb } from "../components/MotionPrimitives";
 import {
   Badge,
   Empty,
@@ -37,14 +38,21 @@ import { api } from "../services/api";
 export default function WalletPage() {
   const { user, state, createOrder } = useStore();
   const navigate = useNavigate();
+  const walletUid = useId().replace(/:/g, "");
   const [amount, setAmount] = useState(50000);
   const [method, setMethod] = useState<"bank" | "momo">("bank");
+  const [txSort, setTxSort] = useState<"latest" | "earliest">("latest");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [search] = useSearchParams();
   const returnTo = search.get("return") === "/du-doan" ? "/du-doan" : undefined;
   const orders = state.orders.filter((o) => o.userId === user?.id);
-  const transactions = state.transactions.filter((t) => t.userId === user?.id);
+  const transactions = [...state.transactions]
+    .filter((t) => t.userId === user?.id)
+    .sort((a, b) => {
+      const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      return txSort === "latest" ? -diff : diff;
+    });
   const valid = Number.isInteger(amount) && amount >= 20000 && amount % TOKEN_PRICE === 0;
   async function submit() {
     if (busy) return;
@@ -268,7 +276,32 @@ export default function WalletPage() {
         <PanelTitle
           title="Sổ giao dịch token"
           description="Giao dịch cộng/trừ được ghi nhận riêng với trạng thái đơn nạp."
-        />
+        >
+          {transactions.length > 1 && (
+            <div className="segmented" role="group" aria-label="Sắp xếp sổ giao dịch">
+              <button
+                type="button"
+                aria-pressed={txSort === "latest"}
+                className={txSort === "latest" ? "selected" : ""}
+                onClick={() => setTxSort("latest")}
+              >
+                {txSort === "latest" && <SegmentedThumb layoutId={`wallet-tx-sort-${walletUid}`} />}
+                Mới nhất
+              </button>
+              <button
+                type="button"
+                aria-pressed={txSort === "earliest"}
+                className={txSort === "earliest" ? "selected" : ""}
+                onClick={() => setTxSort("earliest")}
+              >
+                {txSort === "earliest" && (
+                  <SegmentedThumb layoutId={`wallet-tx-sort-${walletUid}`} />
+                )}
+                Cũ nhất
+              </button>
+            </div>
+          )}
+        </PanelTitle>
         {transactions.length ? (
           <div className="table-scroll">
             <table>

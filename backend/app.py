@@ -594,7 +594,7 @@ def create_app(settings=None, inference=None):
             user = current(db, request)
             return [{"id": x.id, "userId": x.user_id, "delta": x.delta, "reason": x.reason,
                      "reference": x.reference, "createdAt": x.created_at.isoformat() + "Z"}
-                    for x in db.scalars(select(Ledger).where(Ledger.user_id == user.id))]
+                    for x in db.scalars(select(Ledger).where(Ledger.user_id == user.id).order_by(Ledger.created_at.desc()))]
 
     @app.get("/api/admin/users")
     def users(request: Request):
